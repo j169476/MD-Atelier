@@ -1,0 +1,69 @@
+# MD Atelier
+
+**简体中文** · [English](README.en.md)
+
+让 **Codex 操作 Marvelous Designer（MD）**。用自然语言告诉 Codex 想怎么改衣服，它就能在你打开的 MD 工程里读取版片、量尺寸、修改轮廓和缝纫，再把实际改动展示给你。
+
+MD Atelier 通过本地 MCP 服务连接 Codex 和 MD。你可以先看计划和预览，再决定是否写入工程。
+
+## 可以这样跟 Codex 说
+
+> 看一下当前工程，列出前后片的侧缝长度，告诉我左右各差多少毫米。先不要改动。
+
+> 把前领口的中心点下移 8 mm，保持肩线和后片不动。先给我看修改前后的轮廓。
+
+> 在空白工程里做一块 200 × 250 mm 的口袋版片，距上边 20 mm 加一条内部线。
+
+> 检查缝合方向，模拟 40 帧，给我看正面效果。另存工程，再导出一份不含人台的 GLB。
+
+## 快速开始
+
+需要 Windows、支持 Python 插件的 Marvelous Designer、Node.js 22 或更高版本，以及可在终端运行的 Codex CLI。已在 Windows 上使用 MD Enterprise 2025.1.107 和 Node.js 24 实测。
+
+### 1. 安装并注册 MCP
+
+```powershell
+git clone https://github.com/j169476/MD-Atelier.git
+cd MD-Atelier
+npm ci --ignore-scripts
+npm run setup
+npm run register
+```
+
+`setup` 会生成 `runtime/MD_Atelier.py`，`register` 会向 Codex 注册 `md_atelier`。MD 插件使用内置 Python，无需另装 Python 包。
+
+### 2. 在 MD 中启动插件
+
+1. 登录 MD，进入主界面。
+2. 打开 **脚本 → 插件管理器 → +**，选择刚生成的 `runtime/MD_Atelier.py`，确认添加。
+3. 选择 **脚本 → 插件 → MD_Atelier**。每次重启 MD 后执行这一步即可。
+
+如果插件菜单为空，打开插件管理器，确认已有的 MD_Atelier 条目，再回到插件菜单。移动仓库目录后需要重新生成启动文件并更新注册路径。
+
+### 3. 在 Codex 中验证连接
+
+新开一个 Codex 对话，试着说「连接 MD，告诉我当前工程有几块版片、几组缝合和几个人台」。也可以在仓库目录运行以下命令检查连接。
+
+```powershell
+npm run doctor -- --codex
+```
+
+连接成功时会列出 17 个工具，并显示 MD 版本和当前工程状态。
+
+## 工作副本和编辑范围
+
+- **先看再改。** Codex 可以读取当前工程、测量、诊断、生成修改计划和二维预览。精细编辑提交前保存检查点，提交后重新读取 MD 的几何数据。
+- **保留原件。** 使用重要工程时先备份。将可信的 ZPRJ 放进 `inbox/`，通过插件打开时会创建独立工作副本。另存、检查点和导出文件保存在 `runtime/` 中。
+- **留意三维效果。** 部分编辑会重建版片，可能改变原生 ID、UV 和三维垂坠。当前支持普通内部线和单对整边缝合，自定义折叠参数限读取。必要时重新模拟。
+- **分享前检查文件。** MD 原生工程可能包含账号名或本机路径。仓库不包含服装工程、人台、素材库或运行记录。
+
+## 示例与文档
+
+- [Atlantic 无袖连衣裙](examples/atlantic.json) 可用 `npm run demo` 在 MD 中创建。该命令会修改当前工程，需要全新空白场景和本机的 `FV2.1_Mannequin.avt` 人台。
+- [操作指南](docs/USAGE-v0.2.md) · [精细编辑](docs/USAGE-v0.3.md) · [工具参考](docs/TOOLS.md) · [Codex 工作流程](skills/md-workbench/SKILL.md)
+- [v0.3 实机验收](docs/ACCEPTANCE-v0.3.md) · [回读数据](docs/acceptance-v03.json) · [v0.2 实机验收](docs/ACCEPTANCE-v0.2.md)
+- `npm test` 和 `npm run preview:edit` 在离线环境运行，需要单独安装 Python 3.11 或更高版本。`npm run test:live` 和 `npm run test:edit` 会操作真实 MD，需要空白工程和本地 `inbox/Atlantic.zprj`。
+
+## 许可
+
+[MIT](LICENSE) © 2026 Ning_Yi

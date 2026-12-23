@@ -1,0 +1,267 @@
+{
+  "types": {
+    "piece": "板片索引、批内 ref、md_inspect 返回的 p_ 引用，或仅含 index、name、uuid、nativeId、ref 之一的选择器。名称需唯一。",
+    "fabric": "面料索引、f_ 引用或仅含 index、name、uuid、ref 之一的选择器。名称需唯一。",
+    "filename": "1–64 个字符的工程名，无扩展名和路径，不允许 Windows 保留名。",
+    "key": "1–32 位 ASCII 字母、数字、下划线，首位为字母",
+    "polygon": "3–128 个 [x,y] 点，可用 [x,y,2] 表示样条曲线点",
+    "polyline": "2–128 个 [x,y] 点",
+    "curvePolicy": "默认 strict。遇到曲线时需显式选 controlPolygon，按曲线点折线近似，已有曲线板片先导出当前 JSON。结果必须人工复查。",
+    "mm": "-10000 到 10000 的毫米值",
+    "index": "从 0 开始的整数",
+    "name": "1–80 个字符",
+    "color": "#RRGGBB",
+    "distance": "5–100 mm",
+    "bool": "true 或 false",
+    "layer": "-20 到 20 的整数",
+    "asset": "md_assets 返回的相对路径",
+    "shape": "Flat 或 Curved",
+    "placement": "[X,Y,offset]，X、Y 为 0 到 100 的整数，offset 为 0 到 300 的整数",
+    "view": "front, back, left, right, top, bottom, threeQuarterLeft, threeQuarterRight, fit",
+    "steps": "1–300 的整数",
+    "id": "32 位十六进制检查点 ID"
+  },
+  "operations": {
+    "pattern.create": {
+      "help": "在 2D 窗口按顺序创建闭合板片。单位 mm，Y 向上。不要重复首点。可用 ref 供本计划后续指令引用。",
+      "fields": {
+        "name": "name",
+        "points": "polygon",
+        "ref?": "key",
+        "particleDistance?": "distance",
+        "fabric?": "fabric",
+        "layer?": "layer"
+      },
+      "example": {
+        "op": "pattern.create",
+        "name": "Front",
+        "ref": "front",
+        "points": [
+          [
+            -180,
+            1400
+          ],
+          [
+            180,
+            1400
+          ],
+          [
+            220,
+            850
+          ],
+          [
+            -220,
+            850
+          ]
+        ],
+        "particleDistance": 15
+      }
+    },
+    "pattern.copy": {
+      "help": "复制板片并按 mm 平移，可用 ref 引用副本。",
+      "fields": {
+        "pattern": "piece",
+        "name": "name",
+        "dx": "mm",
+        "dy": "mm",
+        "ref?": "key"
+      },
+      "example": {
+        "op": "pattern.copy",
+        "pattern": 0,
+        "name": "Back",
+        "dx": 500,
+        "dy": 0,
+        "ref": "back"
+      }
+    },
+    "pattern.move": {
+      "help": "在 2D 窗口按相对位移移动板片，单位 mm。",
+      "fields": {
+        "pattern": "piece",
+        "dx": "mm",
+        "dy": "mm"
+      },
+      "example": {
+        "op": "pattern.move",
+        "pattern": 0,
+        "dx": 50,
+        "dy": 0
+      }
+    },
+    "pattern.set": {
+      "help": "设置板片属性，至少提供一个改动。particleDistance 为粒子间距，单位 mm。",
+      "fields": {
+        "pattern": "piece",
+        "name?": "name",
+        "particleDistance?": "distance",
+        "fabric?": "fabric",
+        "layer?": "layer",
+        "freeze?": "bool",
+        "strengthen?": "bool",
+        "hide3D?": "bool",
+        "lock?": "bool",
+        "selected?": "bool"
+      },
+      "example": {
+        "op": "pattern.set",
+        "pattern": 0,
+        "particleDistance": 12,
+        "layer": 1
+      }
+    },
+    "pattern.internal": {
+      "help": "在目标板片上创建内部线，使用 2D 世界坐标。",
+      "fields": {
+        "pattern": "piece",
+        "points": "polyline",
+        "closed": "bool",
+        "curvePolicy?": "curvePolicy"
+      },
+      "example": {
+        "op": "pattern.internal",
+        "pattern": 0,
+        "points": [
+          [
+            -100,
+            950
+          ],
+          [
+            100,
+            950
+          ]
+        ],
+        "closed": false
+      }
+    },
+    "pattern.sew": {
+      "help": "缝合两条外轮廓线，编号从 0 开始。forwardA/B 表示沿各自边的正方向。",
+      "fields": {
+        "a": "piece",
+        "edgeA": "index",
+        "b": "piece",
+        "edgeB": "index",
+        "forwardA?": "bool",
+        "forwardB?": "bool"
+      },
+      "example": {
+        "op": "pattern.sew",
+        "a": 0,
+        "edgeA": 1,
+        "b": 1,
+        "edgeB": 3,
+        "forwardA": true,
+        "forwardB": false
+      }
+    },
+    "pattern.arrange": {
+      "help": "使用 md_inspect 的 arrangements 列表中的原生安排点。",
+      "fields": {
+        "pattern": "piece",
+        "arrangement": "index",
+        "shape?": "shape",
+        "placement?": "placement"
+      },
+      "example": {
+        "op": "pattern.arrange",
+        "pattern": 0,
+        "arrangement": 0
+      }
+    },
+    "fabric.set": {
+      "help": "编辑面料名称或正面颜色。color 为 #RRGGBB。",
+      "fields": {
+        "fabric": "fabric",
+        "name?": "name",
+        "color?": "color"
+      },
+      "example": {
+        "op": "fabric.set",
+        "fabric": 0,
+        "color": "#276282"
+      }
+    },
+    "fabric.import": {
+      "help": "从 md_assets 返回的路径添加 ZFAB 面料。单独执行后检查索引。",
+      "fields": {
+        "asset": "asset"
+      },
+      "example": {
+        "op": "fabric.import",
+        "asset": "library/Fabric/V2_Woven_Denim_1.zfab"
+      }
+    },
+    "avatar.import": {
+      "help": "加载 AVT 模特，单独执行。",
+      "fields": {
+        "asset": "asset"
+      },
+      "example": {
+        "op": "avatar.import",
+        "asset": "library/Avatar/Female/FV2.1_Mia.avt"
+      }
+    },
+    "garment.import": {
+      "help": "添加 ZPAC 服装，单独执行。",
+      "fields": {
+        "asset": "asset"
+      },
+      "example": {
+        "op": "garment.import",
+        "asset": "inbox/sample.zpac"
+      }
+    },
+    "project.new": {
+      "help": "先保存恢复副本，再新建空白工程。单独执行。",
+      "fields": {},
+      "example": { "op": "project.new" }
+    },
+    "project.saveAs": {
+      "help": "在独立的工作目录另存命名 ZPRJ，返回工作路径和已校验的归档副本，不覆盖原件。",
+      "fields": { "name": "filename" },
+      "example": { "op": "project.saveAs", "name": "Atlantic-v2" }
+    },
+    "project.open": {
+      "help": "从 inbox 复制 ZPRJ 后打开副本。会替换当前场景，单独执行。",
+      "fields": {
+        "asset": "asset"
+      },
+      "example": {
+        "op": "project.open",
+        "asset": "inbox/sample.zprj"
+      }
+    },
+    "project.restore": {
+      "help": "从已有检查点打开副本，会替换场景。单独执行。",
+      "fields": {
+        "checkpointId": "id"
+      },
+      "example": {
+        "op": "project.restore",
+        "checkpointId": "0123456789abcdef0123456789abcdef"
+      }
+    },
+    "simulate": {
+      "help": "按当前模拟参数运行指定帧数。复杂工程先小步试算。",
+      "fields": {
+        "steps": "steps"
+      },
+      "example": {
+        "op": "simulate",
+        "steps": 10
+      }
+    },
+    "camera": {
+      "help": "切换 MD 的 3D 视角，可选自动缩放。",
+      "fields": {
+        "view": "view",
+        "fit?": "bool"
+      },
+      "example": {
+        "op": "camera",
+        "view": "front",
+        "fit": true
+      }
+    }
+  }
+}

@@ -1,0 +1,299 @@
+{
+  "avatar": "library/Avatar/Mannequin/FV2.1_Mannequin.avt",
+  "draft": [
+    {
+      "op": "pattern.create",
+      "name": "Front",
+      "ref": "front",
+      "points": [
+        [
+          -534,
+          1472
+        ],
+        [
+          -477,
+          1494
+        ],
+        [
+          -450,
+          1414,
+          2
+        ],
+        [
+          -385,
+          1380,
+          2
+        ],
+        [
+          -320,
+          1414,
+          2
+        ],
+        [
+          -293,
+          1494
+        ],
+        [
+          -236,
+          1472
+        ],
+        [
+          -242,
+          1390,
+          2
+        ],
+        [
+          -220,
+          1320,
+          2
+        ],
+        [
+          -150,
+          1282
+        ],
+        [
+          -186,
+          1120,
+          2
+        ],
+        [
+          -131,
+          934,
+          2
+        ],
+        [
+          -49,
+          680
+        ],
+        [
+          -385,
+          661,
+          2
+        ],
+        [
+          -721,
+          680
+        ],
+        [
+          -639,
+          934,
+          2
+        ],
+        [
+          -584,
+          1120,
+          2
+        ],
+        [
+          -620,
+          1282
+        ],
+        [
+          -550,
+          1320,
+          2
+        ],
+        [
+          -528,
+          1390,
+          2
+        ]
+      ],
+      "particleDistance": 15
+    },
+    {
+      "op": "pattern.create",
+      "name": "Back",
+      "ref": "back",
+      "points": [
+        [
+          236,
+          1472
+        ],
+        [
+          293,
+          1494
+        ],
+        [
+          320,
+          1462,
+          2
+        ],
+        [
+          385,
+          1450,
+          2
+        ],
+        [
+          450,
+          1462,
+          2
+        ],
+        [
+          477,
+          1494
+        ],
+        [
+          534,
+          1472
+        ],
+        [
+          528,
+          1390,
+          2
+        ],
+        [
+          550,
+          1320,
+          2
+        ],
+        [
+          620,
+          1282
+        ],
+        [
+          584,
+          1120,
+          2
+        ],
+        [
+          639,
+          934,
+          2
+        ],
+        [
+          721,
+          680
+        ],
+        [
+          385,
+          661,
+          2
+        ],
+        [
+          49,
+          680
+        ],
+        [
+          131,
+          934,
+          2
+        ],
+        [
+          186,
+          1120,
+          2
+        ],
+        [
+          150,
+          1282
+        ],
+        [
+          220,
+          1320,
+          2
+        ],
+        [
+          242,
+          1390,
+          2
+        ]
+      ],
+      "particleDistance": 15
+    },
+    {
+      "op": "fabric.set",
+      "fabric": 0,
+      "name": "Atlantic",
+      "color": "#17536F"
+    }
+  ],
+  "placement": [
+    {
+      "op": "pattern.arrange",
+      "pattern": 0,
+      "placement": [
+        50,
+        38,
+        95
+      ],
+      "shape": "Flat",
+      "point": "Body_Front_Waist"
+    },
+    {
+      "op": "pattern.arrange",
+      "pattern": 1,
+      "placement": [
+        0,
+        38,
+        95
+      ],
+      "shape": "Flat",
+      "point": "Body_Back_Waist"
+    }
+  ],
+  "seams": [
+    {
+      "op": "pattern.sew",
+      "a": 0,
+      "b": 1,
+      "edgeA": 0,
+      "edgeB": 2,
+      "forwardA": true,
+      "forwardB": false
+    },
+    {
+      "op": "pattern.sew",
+      "a": 0,
+      "b": 1,
+      "edgeA": 2,
+      "edgeB": 0,
+      "forwardA": true,
+      "forwardB": false
+    },
+    {
+      "op": "pattern.sew",
+      "a": 0,
+      "b": 1,
+      "edgeA": 4,
+      "edgeB": 6,
+      "forwardA": true,
+      "forwardB": false
+    },
+    {
+      "op": "pattern.sew",
+      "a": 0,
+      "b": 1,
+      "edgeA": 6,
+      "edgeB": 4,
+      "forwardA": true,
+      "forwardB": false
+    }
+  ],
+  "drape": [
+    {
+      "op": "simulate",
+      "steps": 110
+    }
+  ],
+  "finish": [
+    {
+      "op": "pattern.set",
+      "pattern": 0,
+      "particleDistance": 10
+    },
+    {
+      "op": "pattern.set",
+      "pattern": 1,
+      "particleDistance": 10
+    },
+    {
+      "op": "simulate",
+      "steps": 120
+    },
+    {
+      "op": "camera",
+      "view": "threeQuarterRight"
+    }
+  ]
+}

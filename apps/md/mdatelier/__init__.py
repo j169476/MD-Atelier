@@ -1,0 +1,1 @@
+"""Local Marvelous Designer adapter."""

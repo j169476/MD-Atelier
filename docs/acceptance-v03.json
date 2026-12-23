@@ -1,0 +1,784 @@
+{
+  "md": "2025.1.107",
+  "plugin": "0.3.0",
+  "liveAcceptance": "passed",
+  "main": {
+    "startedUtc": "2026-12-23T19:36:26.158Z",
+    "finishedUtc": "2026-12-23T19:37:13.648Z",
+    "sourceSha256": "29b4335cd2a36de3849c7fc89c1f942a00990cc8083d8feeaa7e363fba33849f",
+    "groups": 10,
+    "distinctEdits": 21,
+    "operations": [
+      "curve.bend",
+      "curve.insert",
+      "curve.move",
+      "curve.remove",
+      "curve.set",
+      "internal.copy",
+      "internal.create",
+      "internal.move",
+      "internal.remove",
+      "internal.set",
+      "internal.transform",
+      "pattern.duplicate",
+      "pattern.remove",
+      "pattern.transform",
+      "seam.add",
+      "seam.remove",
+      "seam.reverse",
+      "seam.set",
+      "vertex.insert",
+      "vertex.move",
+      "vertex.remove"
+    ],
+    "batches": 21,
+    "strategies": {
+      "rebuild": 16,
+      "native": 5
+    },
+    "successfulCalls": 167,
+    "tools": {
+      "md_capabilities": 1,
+      "md_inspect": 1,
+      "md_checkpoint": 2,
+      "md_verify": 50,
+      "md_plan": 1,
+      "md_apply": 29,
+      "md_export": 4,
+      "md_topology": 47,
+      "md_edit": 21,
+      "md_diff": 3,
+      "md_document": 7,
+      "md_diagnose": 1
+    },
+    "expectedRefusals": [
+      {
+        "tool": "md_edit",
+        "reason": "Duplicate points. Do not repeat the first point at the end."
+      },
+      {
+        "tool": "md_edit",
+        "reason": "Internal line outside pattern"
+      },
+      {
+        "tool": "md_edit",
+        "reason": "Repeated seam pair or self seam"
+      },
+      {
+        "tool": "md_edit",
+        "reason": "Unknown or ambiguous sewn edge, detach before splitting or merging index or ID"
+      }
+    ],
+    "passed": [
+      {
+        "check": "corner, curve and unaffected piece",
+        "observed": {
+          "corner": [
+            -10,
+            1200
+          ],
+          "through": [
+            95,
+            1230
+          ],
+          "otherShapeIdStable": true,
+          "measurements": [
+            {
+              "pattern": 1,
+              "areaMm2": 55177.67,
+              "bounds": {
+                "widthMm": 210,
+                "heightMm": 280
+              },
+              "lengthsMm": [
+                219.9488,
+                250,
+                200,
+                250.1999
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "check": "insert, remove and straighten",
+        "observed": 4
+      },
+      {
+        "check": "internal create, reshape, move, copy, rotate and remove",
+        "observed": [
+          [
+            60,
+            1080
+          ],
+          [
+            60,
+            1160
+          ]
+        ]
+      },
+      {
+        "check": "double mirror with sewing, open and closed internals",
+        "observed": {
+          "originalPair": {
+            "edges": [
+              1,
+              3
+            ],
+            "directions": [
+              true,
+              false
+            ],
+            "open": [
+              [
+                60,
+                1080
+              ],
+              [
+                60,
+                1160
+              ]
+            ],
+            "closed": [
+              [
+                110,
+                1140
+              ],
+              [
+                155,
+                1140
+              ],
+              [
+                155,
+                1070
+              ],
+              [
+                110,
+                1070
+              ]
+            ]
+          },
+          "mirroredPair": {
+            "edges": [
+              2,
+              0
+            ],
+            "directions": [
+              false,
+              true
+            ],
+            "open": [
+              [
+                440,
+                1080
+              ],
+              [
+                440,
+                1160
+              ]
+            ],
+            "closed": [
+              [
+                390,
+                1140
+              ],
+              [
+                345,
+                1140
+              ],
+              [
+                345,
+                1070
+              ],
+              [
+                390,
+                1070
+              ]
+            ]
+          }
+        }
+      },
+      {
+        "check": "real sew, reverse, re-pair and detach",
+        "observed": [
+          0,
+          2
+        ]
+      },
+      {
+        "check": "translate, scale, rotate, mirror, duplicate and remove",
+        "observed": [
+          -200,
+          1217
+        ]
+      },
+      {
+        "check": "save as, close, reopen and verify",
+        "observed": true
+      },
+      {
+        "check": "Atlantic neckline and 4 preserved oriented seam pairs",
+        "observed": [
+          [
+            [
+              1,
+              0,
+              true
+            ],
+            [
+              0,
+              2,
+              false
+            ]
+          ],
+          [
+            [
+              1,
+              2,
+              true
+            ],
+            [
+              0,
+              0,
+              false
+            ]
+          ],
+          [
+            [
+              1,
+              4,
+              true
+            ],
+            [
+              0,
+              6,
+              false
+            ]
+          ],
+          [
+            [
+              1,
+              6,
+              true
+            ],
+            [
+              0,
+              4,
+              false
+            ]
+          ]
+        ]
+      },
+      {
+        "check": "restore original neckline and seams",
+        "observed": {
+          "before": {
+            "point": [
+              -385,
+              1380
+            ],
+            "lengthMm": 322.3327
+          },
+          "after": {
+            "point": [
+              -385,
+              1372
+            ],
+            "lengthMm": 330.7369
+          },
+          "restored": {
+            "point": [
+              -385,
+              1380
+            ],
+            "lengthMm": 322.3327
+          },
+          "savedSha256": "1c9ff8348eb16c3af625ec104c9d58abe4d7e4698c8c292f07c0536d33c4c9ab",
+          "backUnchangedDuringEdit": true,
+          "avatarCount": 1,
+          "resolvedPairs": 4,
+          "diagnosticErrors": 0,
+          "restoredDifferences": 0
+        }
+      },
+      {
+        "check": "all edit actions, clean exit and original SHA-256",
+        "observed": {
+          "edits": 21,
+          "sha256": "29b4335cd2a36de3849c7fc89c1f942a00990cc8083d8feeaa7e363fba33849f"
+        }
+      }
+    ],
+    "plans": [
+      {
+        "ops": [
+          "vertex.move",
+          "curve.bend"
+        ],
+        "strategy": "rebuild",
+        "rebuild": [
+          0
+        ],
+        "mapping": {
+          "0": 1,
+          "1": 0
+        },
+        "seamCount": 0,
+        "verification": "passed"
+      },
+      {
+        "ops": [
+          "curve.move",
+          "curve.insert"
+        ],
+        "strategy": "rebuild",
+        "rebuild": [
+          1
+        ],
+        "mapping": {
+          "0": 0,
+          "1": 1
+        },
+        "seamCount": 0,
+        "verification": "passed"
+      },
+      {
+        "ops": [
+          "curve.remove",
+          "vertex.insert"
+        ],
+        "strategy": "rebuild",
+        "rebuild": [
+          1
+        ],
+        "mapping": {
+          "0": 0,
+          "1": 1
+        },
+        "seamCount": 0,
+        "verification": "passed"
+      },
+      {
+        "ops": [
+          "vertex.remove",
+          "curve.set"
+        ],
+        "strategy": "rebuild",
+        "rebuild": [
+          1
+        ],
+        "mapping": {
+          "0": 0,
+          "1": 1
+        },
+        "seamCount": 0,
+        "verification": "passed"
+      },
+      {
+        "ops": [
+          "internal.create"
+        ],
+        "strategy": "native",
+        "rebuild": [],
+        "mapping": {
+          "0": 0,
+          "1": 1
+        },
+        "seamCount": 0,
+        "verification": "passed"
+      },
+      {
+        "ops": [
+          "internal.set",
+          "internal.move",
+          "internal.copy"
+        ],
+        "strategy": "rebuild",
+        "rebuild": [
+          1
+        ],
+        "mapping": {
+          "0": 0,
+          "1": 1
+        },
+        "seamCount": 0,
+        "verification": "passed"
+      },
+      {
+        "ops": [
+          "internal.transform",
+          "internal.remove"
+        ],
+        "strategy": "rebuild",
+        "rebuild": [
+          1
+        ],
+        "mapping": {
+          "0": 0,
+          "1": 1
+        },
+        "seamCount": 0,
+        "verification": "passed"
+      },
+      {
+        "ops": [
+          "seam.add"
+        ],
+        "strategy": "native",
+        "rebuild": [],
+        "mapping": {
+          "0": 0,
+          "1": 1
+        },
+        "seamCount": 1,
+        "verification": "passed"
+      },
+      {
+        "ops": [
+          "internal.create"
+        ],
+        "strategy": "native",
+        "rebuild": [],
+        "mapping": {
+          "0": 0,
+          "1": 1
+        },
+        "seamCount": 1,
+        "verification": "passed"
+      },
+      {
+        "ops": [
+          "pattern.transform"
+        ],
+        "strategy": "rebuild",
+        "rebuild": [
+          0,
+          1
+        ],
+        "mapping": {
+          "0": 0,
+          "1": 1
+        },
+        "seamCount": 1,
+        "verification": "passed"
+      },
+      {
+        "ops": [
+          "pattern.transform"
+        ],
+        "strategy": "rebuild",
+        "rebuild": [
+          0,
+          1
+        ],
+        "mapping": {
+          "0": 0,
+          "1": 1
+        },
+        "seamCount": 1,
+        "verification": "passed"
+      },
+      {
+        "ops": [
+          "internal.remove"
+        ],
+        "strategy": "rebuild",
+        "rebuild": [
+          1
+        ],
+        "mapping": {
+          "0": 0,
+          "1": 1
+        },
+        "seamCount": 1,
+        "verification": "passed"
+      },
+      {
+        "ops": [
+          "seam.reverse"
+        ],
+        "strategy": "rebuild",
+        "rebuild": [
+          0
+        ],
+        "mapping": {
+          "0": 1,
+          "1": 0
+        },
+        "seamCount": 1,
+        "verification": "passed"
+      },
+      {
+        "ops": [
+          "seam.set"
+        ],
+        "strategy": "rebuild",
+        "rebuild": [
+          1
+        ],
+        "mapping": {
+          "0": 0,
+          "1": 1
+        },
+        "seamCount": 1,
+        "verification": "passed"
+      },
+      {
+        "ops": [
+          "seam.remove"
+        ],
+        "strategy": "rebuild",
+        "rebuild": [
+          1
+        ],
+        "mapping": {
+          "0": 0,
+          "1": 1
+        },
+        "seamCount": 0,
+        "verification": "passed"
+      },
+      {
+        "ops": [
+          "pattern.transform"
+        ],
+        "strategy": "native",
+        "rebuild": [],
+        "mapping": {
+          "0": 0,
+          "1": 1
+        },
+        "seamCount": 0,
+        "verification": "passed"
+      },
+      {
+        "ops": [
+          "pattern.transform"
+        ],
+        "strategy": "rebuild",
+        "rebuild": [
+          0,
+          1
+        ],
+        "mapping": {
+          "0": 0,
+          "1": 1
+        },
+        "seamCount": 0,
+        "verification": "passed"
+      },
+      {
+        "ops": [
+          "pattern.transform"
+        ],
+        "strategy": "rebuild",
+        "rebuild": [
+          0
+        ],
+        "mapping": {
+          "0": 1,
+          "1": 0
+        },
+        "seamCount": 0,
+        "verification": "passed"
+      },
+      {
+        "ops": [
+          "pattern.duplicate"
+        ],
+        "strategy": "native",
+        "rebuild": [],
+        "mapping": {
+          "0": 0,
+          "1": 1,
+          "2": 2
+        },
+        "seamCount": 0,
+        "verification": "passed"
+      },
+      {
+        "ops": [
+          "pattern.remove"
+        ],
+        "strategy": "rebuild",
+        "rebuild": [],
+        "mapping": {
+          "0": 0,
+          "1": 1
+        },
+        "seamCount": 0,
+        "verification": "passed"
+      },
+      {
+        "ops": [
+          "curve.move"
+        ],
+        "strategy": "rebuild",
+        "rebuild": [
+          0
+        ],
+        "mapping": {
+          "0": 1,
+          "1": 0
+        },
+        "seamCount": 4,
+        "verification": "passed"
+      }
+    ],
+    "frontAreaMm2": {
+      "before": 358343.22,
+      "after": 357778.62
+    }
+  },
+  "savedCopyReopened": {
+    "finishedUtc": "2026-12-23T19:37:51.378Z",
+    "savedSha256": "1c9ff8348eb16c3af625ec104c9d58abe4d7e4698c8c292f07c0536d33c4c9ab",
+    "bytes": 4360176,
+    "frontNeckline": {
+      "point": [
+        -385,
+        1372
+      ],
+      "lengthMm": 330.7369
+    },
+    "avatarCount": 1,
+    "patternCount": 2,
+    "orientedSeams": [
+      [
+        [
+          1,
+          0,
+          true
+        ],
+        [
+          0,
+          2,
+          false
+        ]
+      ],
+      [
+        [
+          1,
+          2,
+          true
+        ],
+        [
+          0,
+          0,
+          false
+        ]
+      ],
+      [
+        [
+          1,
+          4,
+          true
+        ],
+        [
+          0,
+          6,
+          false
+        ]
+      ],
+      [
+        [
+          1,
+          6,
+          true
+        ],
+        [
+          0,
+          4,
+          false
+        ]
+      ]
+    ],
+    "diagnosticErrors": 0,
+    "cleanExit": true
+  },
+  "controlledFailure": {
+    "kind": "One-time local exception restricted to a two-piece test copy, after deleting a replaced piece, before sewing. MD remained running.",
+    "checkpointUtc": "2026-12-23T19:33:06.850362+00:00",
+    "completed": [
+      "pattern.create",
+      "edit.properties",
+      "pattern.internal",
+      "edit.delete"
+    ],
+    "observedAtInterruption": "Controlled v0.3 interruption before resew; piece count 2, seam count 0, centers [[400.0, 1075.0], [95.0, 1075.0]]",
+    "state": "checkpoint_reopened",
+    "checkpointDigestVerified": true,
+    "replayRefused": "Plan absent, expired or already consumed",
+    "checks": {
+      "patternCount": true,
+      "seamCount": true,
+      "patterns[0].position": true,
+      "patterns[0].internalCount": true,
+      "seamPairs[0]": true
+    },
+    "recoveredPatternCenter": [
+      100,
+      1075
+    ],
+    "internalPoints": [
+      [
+        25,
+        1100
+      ],
+      [
+        90,
+        1100
+      ]
+    ],
+    "seam": [
+      [
+        0,
+        1,
+        true,
+        250
+      ],
+      [
+        1,
+        3,
+        false,
+        250
+      ]
+    ],
+    "diff": {
+      "includesTopology": true,
+      "changes": 0,
+      "scope": "Observed 2D geometry, assignments, seam groups, avatar names and counts. Excludes session identifiers, selection, mesh, paths, simulation and 3D pose."
+    },
+    "afterReloadOfUnmodifiedPlugin": {
+      "includesTopology": true,
+      "changes": 0
+    }
+  },
+  "legacyRegression": {
+    "startedUtc": "2026-12-23T19:34:38.831Z",
+    "finishedUtc": "2026-12-23T19:34:57.159Z",
+    "plugin": "0.3.0",
+    "groups": 10,
+    "passed": [
+      "clean startup, legacy tools and operations",
+      "2D native rectangle",
+      "named copy, rename, selection, movement, stale and consumed plans",
+      "internal line recovered from native JSON",
+      "checkpoint restore, invalidated handles and topology, remaining differences",
+      "copy, new seam, ambiguous names and selective cross-batch rejection",
+      "Atlantic copy and live-only diagnostics",
+      "Atlantic full-edge pairs and curves",
+      "negative plans refused, scene revision unchanged",
+      "clean exit, original SHA-256 unchanged"
+    ],
+    "sourceSha256": "29b4335cd2a36de3849c7fc89c1f942a00990cc8083d8feeaa7e363fba33849f"
+  },
+  "firstPass": {
+    "startedUtc": "2026-12-23T19:28:23.908Z",
+    "finishedUtc": "2026-12-23T19:29:04.577Z",
+    "groups": 9,
+    "batches": 17,
+    "distinctEdits": 21,
+    "successfulCalls": 132
+  }
+}

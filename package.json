@@ -1,0 +1,30 @@
+{
+  "name": "md-atelier",
+  "version": "0.3.0",
+  "description": "Let Codex control Marvelous Designer through a local MCP server.",
+  "author": "Ning_Yi",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/j169476/MD-Atelier.git"
+  },
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "start": "node apps/mcp/main.mjs",
+    "setup": "node scripts/setup.mjs",
+    "register": "node scripts/register.mjs",
+    "demo": "node scripts/demo.mjs",
+    "test": "node --test test/*.test.mjs && python -m unittest discover -s test",
+    "test:live": "node scripts/live-v02.mjs",
+    "test:edit": "node scripts/live-v03.mjs",
+    "preview:edit": "node scripts/preview-edit.mjs",
+    "doctor": "node scripts/doctor.mjs"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.3",
+    "ajv": "8.20.0",
+    "pngjs": "7.0.0"
+  }
+}

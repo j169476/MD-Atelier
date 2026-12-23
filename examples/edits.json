@@ -1,0 +1,10 @@
+{
+  "operations": [
+    {"op":"vertex.move","pattern":0,"vertex":0,"dx":-30,"dy":15},
+    {"op":"curve.bend","pattern":0,"edge":0,"offsetMm":32},
+    {"op":"internal.move","pattern":0,"internal":0,"dy":-25},
+    {"op":"internal.copy","pattern":0,"internal":0,"dy":-30},
+    {"op":"curve.move","pattern":1,"edge":0,"control":0,"dy":-80},
+    {"op":"seam.reverse","seam":0,"side":"b"}
+  ]
+}

@@ -1,0 +1,367 @@
+{
+  "types": {
+    "piece": "板片索引、p_ 引用或唯一对象选择器，基于计划开始时的工程",
+    "pieces": "不重复的板片选择器数组，最多 32 项",
+    "target": "非负整数按本批当前顺序寻址，字符串按原生 ID 寻址。缝纫字符串为组名。",
+    "xy": "2D 世界坐标 [x,y]，单位 mm",
+    "controls": "按轮廓方向排序的 0–64 个 [x,y] 中间点",
+    "ratio": "0 < t < 1，默认 0.5",
+    "scale": "0.01–100 倍，默认 1",
+    "axis": "x 翻转 X 坐标，y 翻转 Y 坐标",
+    "degrees": "逆时针旋转角度，范围 ±360°",
+    "side": "a、b 或 both"
+  },
+  "operations": {
+    "vertex.move": {
+      "help": "移动轮廓角点。指定 to 或 dx、dy，保留该角点相邻边上的曲线点。",
+      "fields": {
+        "pattern": "piece",
+        "vertex": "target",
+        "to?": "xy",
+        "dx?": "mm",
+        "dy?": "mm"
+      },
+      "example": {
+        "op": "vertex.move",
+        "pattern": 0,
+        "vertex": 0,
+        "dx": -10,
+        "dy": 5
+      }
+    },
+    "vertex.insert": {
+      "help": "在未缝的直线边上增加角点，用 to 或 0 到 1 之间的 t 指定位置。曲线可用 control 将已有曲线点转为角点。",
+      "fields": {
+        "pattern": "piece",
+        "edge": "target",
+        "to?": "xy",
+        "t?": "ratio",
+        "control?": "target"
+      },
+      "example": {
+        "op": "vertex.insert",
+        "pattern": 0,
+        "edge": 1,
+        "t": 0.5
+      }
+    },
+    "vertex.remove": {
+      "help": "删除角点并合并前后边，保留两边的曲线点。若两边有缝合须先拆除。",
+      "fields": {
+        "pattern": "piece",
+        "vertex": "target"
+      },
+      "example": {
+        "op": "vertex.remove",
+        "pattern": 0,
+        "vertex": 2
+      }
+    },
+    "curve.set": {
+      "help": "替换一条边的全部曲线中间点。传 [] 拉直，首尾角点不包含在列表里。",
+      "fields": {
+        "pattern": "piece",
+        "edge": "target",
+        "controls": "controls"
+      },
+      "example": {
+        "op": "curve.set",
+        "pattern": 0,
+        "edge": 0,
+        "controls": [
+          [
+            100,
+            1220
+          ]
+        ]
+      }
+    },
+    "curve.bend": {
+      "help": "按弦长比例 t 和左法线偏移量 offsetMm 构造一个曲线过点，替换旧中间点。",
+      "fields": {
+        "pattern": "piece",
+        "edge": "target",
+        "offsetMm": "mm",
+        "t?": "ratio"
+      },
+      "example": {
+        "op": "curve.bend",
+        "pattern": 0,
+        "edge": 0,
+        "offsetMm": 20
+      }
+    },
+    "curve.insert": {
+      "help": "在指定下标插入曲线中间点，省略下标则追加。",
+      "fields": {
+        "pattern": "piece",
+        "edge": "target",
+        "index?": "index",
+        "to": "xy"
+      },
+      "example": {
+        "op": "curve.insert",
+        "pattern": 0,
+        "edge": 0,
+        "to": [
+          120,
+          1220
+        ]
+      }
+    },
+    "curve.move": {
+      "help": "按 ID 或从 0 起的中间点序号移动曲线过点，不计首尾角点。",
+      "fields": {
+        "pattern": "piece",
+        "edge": "target",
+        "control": "target",
+        "to?": "xy",
+        "dx?": "mm",
+        "dy?": "mm"
+      },
+      "example": {
+        "op": "curve.move",
+        "pattern": 0,
+        "edge": 0,
+        "control": 0,
+        "dy": 6
+      }
+    },
+    "curve.remove": {
+      "help": "移除指定中间点。移除最后一个中间点会将边转为直线。",
+      "fields": {
+        "pattern": "piece",
+        "edge": "target",
+        "control": "target"
+      },
+      "example": {
+        "op": "curve.remove",
+        "pattern": 0,
+        "edge": 0,
+        "control": 0
+      }
+    },
+    "internal.create": {
+      "help": "添加内部形状，支持直线与曲线。默认开放，闭合时不要重复首点。",
+      "fields": {
+        "pattern": "piece",
+        "points": "polyline",
+        "closed?": "bool"
+      },
+      "example": {
+        "op": "internal.create",
+        "pattern": 0,
+        "points": [
+          [
+            20,
+            1100
+          ],
+          [
+            100,
+            1100
+          ]
+        ]
+      }
+    },
+    "internal.set": {
+      "help": "替换内部线点列或修改闭合状态。",
+      "fields": {
+        "pattern": "piece",
+        "internal": "target",
+        "points?": "polyline",
+        "closed?": "bool"
+      },
+      "example": {
+        "op": "internal.set",
+        "pattern": 0,
+        "internal": 0,
+        "points": [
+          [
+            20,
+            1080
+          ],
+          [
+            110,
+            1080
+          ]
+        ]
+      }
+    },
+    "internal.move": {
+      "help": "按相对位移移动一条内部线。",
+      "fields": {
+        "pattern": "piece",
+        "internal": "target",
+        "dx?": "mm",
+        "dy?": "mm"
+      },
+      "example": {
+        "op": "internal.move",
+        "pattern": 0,
+        "internal": 0,
+        "dy": -10
+      }
+    },
+    "internal.copy": {
+      "help": "创建偏移副本，原内部线保留。",
+      "fields": {
+        "pattern": "piece",
+        "internal": "target",
+        "dx?": "mm",
+        "dy?": "mm"
+      },
+      "example": {
+        "op": "internal.copy",
+        "pattern": 0,
+        "internal": 0,
+        "dy": 20
+      }
+    },
+    "internal.remove": {
+      "help": "按 ID 或顺序索引移除指定内部线。",
+      "fields": {
+        "pattern": "piece",
+        "internal": "target"
+      },
+      "example": {
+        "op": "internal.remove",
+        "pattern": 0,
+        "internal": 0
+      }
+    },
+    "seam.add": {
+      "help": "以两条完整外轮廓边创建单对缝纫。默认 A 正向、B 反向。",
+      "fields": {
+        "a": "piece",
+        "edgeA": "target",
+        "b": "piece",
+        "edgeB": "target",
+        "forwardA?": "bool",
+        "forwardB?": "bool"
+      },
+      "example": {
+        "op": "seam.add",
+        "a": 0,
+        "edgeA": 1,
+        "b": 1,
+        "edgeB": 3
+      }
+    },
+    "seam.remove": {
+      "help": "按组索引或唯一组名拆除一组单对缝纫。",
+      "fields": {
+        "seam": "target"
+      },
+      "example": {
+        "op": "seam.remove",
+        "seam": 0
+      }
+    },
+    "seam.set": {
+      "help": "修改配对边或方向。未传字段沿用原值。",
+      "fields": {
+        "seam": "target",
+        "a?": "piece",
+        "edgeA?": "target",
+        "b?": "piece",
+        "edgeB?": "target",
+        "forwardA?": "bool",
+        "forwardB?": "bool"
+      },
+      "example": {
+        "op": "seam.set",
+        "seam": 0,
+        "edgeA": 0,
+        "edgeB": 2
+      }
+    },
+    "seam.reverse": {
+      "help": "反转指定缝纫侧的方向。",
+      "fields": {
+        "seam": "target",
+        "side": "side"
+      },
+      "example": {
+        "op": "seam.reverse",
+        "seam": 0,
+        "side": "b"
+      }
+    },
+    "pattern.remove": {
+      "help": "在工作副本中删除指定板片。有关联缝合时须先拆开或显式指定 dropSeams。",
+      "fields": {
+        "pattern": "piece",
+        "dropSeams?": "bool"
+      },
+      "example": {
+        "op": "pattern.remove",
+        "pattern": 1,
+        "dropSeams": true
+      }
+    },
+    "pattern.transform": {
+      "help": "多片共用基点。按 X/Y 缩放、翻转坐标分量、逆时针旋转、平移，内部线同步。默认基点为所有目标控制点包围盒中心。",
+      "fields": {
+        "patterns": "pieces",
+        "pivot?": "xy",
+        "scaleX?": "scale",
+        "scaleY?": "scale",
+        "mirror?": "axis",
+        "degrees?": "degrees",
+        "dx?": "mm",
+        "dy?": "mm"
+      },
+      "example": {
+        "op": "pattern.transform",
+        "patterns": [
+          0,
+          1
+        ],
+        "degrees": 15,
+        "scaleX": 1.1,
+        "scaleY": 1.1
+      }
+    },
+    "pattern.duplicate": {
+      "help": "以新名称复制一片含内部线的板片并变换，不复制外部缝合。",
+      "fields": {
+        "pattern": "piece",
+        "name": "name",
+        "pivot?": "xy",
+        "scaleX?": "scale",
+        "scaleY?": "scale",
+        "mirror?": "axis",
+        "degrees?": "degrees",
+        "dx?": "mm",
+        "dy?": "mm"
+      },
+      "example": {
+        "op": "pattern.duplicate",
+        "pattern": 0,
+        "name": "Side",
+        "dx": 350,
+        "mirror": "x"
+      }
+    },
+    "internal.transform": {
+      "help": "以指定基点或内部线自身包围盒中心做仿射变换。",
+      "fields": {
+        "pattern": "piece",
+        "internal": "target",
+        "pivot?": "xy",
+        "scaleX?": "scale",
+        "scaleY?": "scale",
+        "mirror?": "axis",
+        "degrees?": "degrees",
+        "dx?": "mm",
+        "dy?": "mm"
+      },
+      "example": {
+        "op": "internal.transform",
+        "pattern": 0,
+        "internal": 0,
+        "degrees": 10
+      }
+    }
+  }
+}

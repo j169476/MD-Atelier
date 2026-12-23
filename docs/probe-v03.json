@@ -1,0 +1,46 @@
+{
+  "md": "2025.1.107",
+  "plugin": "0.3.0",
+  "liveAcceptance": "passed",
+  "liveReport": "acceptance-v03.json",
+  "measuredInMD": {
+    "pairFixtureBefore": {
+      "patterns": 2,
+      "seamGroups": 1,
+      "avatars": 0,
+      "fabrics": 1
+    },
+    "afterDeletePatternPiece0": {
+      "patterns": 1,
+      "seamGroups": 0,
+      "avatars": 0,
+      "fabrics": 1
+    },
+    "afterNewKeeper": {
+      "patterns": 1,
+      "seamGroups": 0,
+      "avatars": 0,
+      "fabrics": 1
+    },
+    "retainedPieceName": "V03Probe_B",
+    "originalUuidsStableAcrossTwoExports": true,
+    "nativeImportReturned": false,
+    "inventory": [
+      "AddSeamlinePairGroup",
+      "CreateInternalShapeWithPoints",
+      "CreatePatternWithPoints",
+      "DeletePatternPiece",
+      "ExportPatternJSON",
+      "GetPatternInformationW",
+      "GetPatternInputInformationW",
+      "ImportPatternJSON"
+    ]
+  },
+  "offline": {
+    "nodeTestsPassed": 10,
+    "pythonTestsPassed": 47,
+    "editTopics": 21,
+    "mcpTools": 17
+  },
+  "atlanticOriginalSha256": "29b4335cd2a36de3849c7fc89c1f942a00990cc8083d8feeaa7e363fba33849f"
+}

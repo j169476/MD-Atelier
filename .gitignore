@@ -1,0 +1,17 @@
+node_modules/
+runtime/
+output/
+inbox/*
+!inbox/.gitkeep
+__pycache__/
+*.py[cod]
+.venv/
+*.log
+*.local.*
+.env
+.env.*
+!.env.example
+*.zprj
+*.zpac
+*.avt
+*.zfab

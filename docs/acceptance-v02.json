@@ -1,0 +1,148 @@
+{
+  "startedUtc": "2026-12-23T16:53:11.530Z",
+  "sourceSha256": "29b4335cd2a36de3849c7fc89c1f942a00990cc8083d8feeaa7e363fba33849f",
+  "checks": [
+    {
+      "check": "clean startup, 16 tools, 17 operations",
+      "result": "2025.1.107"
+    },
+    {
+      "check": "2D native rectangle",
+      "result": {
+        "distance": 200,
+        "angle": 90,
+        "edge": 250,
+        "chain": 450,
+        "perimeter": 900,
+        "area": 50000.04,
+        "dimensions": [
+          200,
+          250
+        ]
+      }
+    },
+    {
+      "check": "named copy, rename, selection, movement, stale and consumed plans",
+      "result": [
+        "patterns[0].name",
+        "patterns[0].points",
+        "patterns[0].position"
+      ]
+    },
+    {
+      "check": "internal line recovered from native JSON",
+      "result": [
+        [
+          -15,
+          1000
+        ],
+        [
+          50,
+          1070
+        ]
+      ]
+    },
+    {
+      "check": "checkpoint restore, invalidated handles and topology, remaining differences",
+      "result": 0
+    },
+    {
+      "check": "copy, new seam, ambiguous names and selective cross-batch rejection",
+      "result": {
+        "a": 0,
+        "edgeA": 1,
+        "b": 1,
+        "edgeB": 3
+      }
+    },
+    {
+      "check": "Atlantic copy and live-only diagnostics",
+      "result": {
+        "seams": 4,
+        "avatars": 1,
+        "quality": [
+          0,
+          0
+        ],
+        "missingProof": "Unresolved existing seams. Use md_export format=json and md_topology on this revision before sewing. Partial or internal seams require manual inspection."
+      }
+    },
+    {
+      "check": "Atlantic full-edge pairs and curves",
+      "result": {
+        "pairs": [
+          [
+            0,
+            0,
+            1,
+            2
+          ],
+          [
+            0,
+            2,
+            1,
+            0
+          ],
+          [
+            0,
+            4,
+            1,
+            6
+          ],
+          [
+            0,
+            6,
+            1,
+            4
+          ]
+        ],
+        "sideMm": [
+          628.9322,
+          628.9323
+        ],
+        "deltaMm": -0.0001,
+        "gaps": [
+          {
+            "pattern": 0,
+            "check": "selfIntersection",
+            "reason": "curve or >512 corners"
+          },
+          {
+            "pattern": 1,
+            "check": "selfIntersection",
+            "reason": "curve or >512 corners"
+          }
+        ]
+      }
+    },
+    {
+      "check": "negative plans refused, scene revision unchanged",
+      "result": [
+        "Repeated seam pair",
+        "Repeated seam pair",
+        "Internal line outside native pattern bounds"
+      ]
+    },
+    {
+      "check": "clean exit, original SHA-256 unchanged",
+      "result": "29b4335cd2a36de3849c7fc89c1f942a00990cc8083d8feeaa7e363fba33849f"
+    }
+  ],
+  "jobs": {
+    "md_capabilities": 1,
+    "md_inspect": 8,
+    "md_checkpoint": 3,
+    "md_verify": 14,
+    "md_plan": 7,
+    "md_apply": 9,
+    "md_measure": 8,
+    "md_document": 8,
+    "md_diff": 4,
+    "md_export": 3,
+    "md_topology": 4,
+    "md_diagnose": 2
+  },
+  "version": "2025.1.107",
+  "plugin": "0.2.0",
+  "finishedUtc": "2026-12-23T16:53:30.268Z"
+}

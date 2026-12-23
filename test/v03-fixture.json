@@ -1,0 +1,557 @@
+{
+  "scene": {
+    "project": "V03Probe",
+    "path": null,
+    "unsaved": false,
+    "patterns": [
+      {
+        "index": 0,
+        "name": "V03Probe_A",
+        "uuid": "dhEGpE",
+        "nativeId": 94659,
+        "bounds": {
+          "widthMm": 200,
+          "heightMm": 250
+        },
+        "grainDegrees": 0,
+        "shrinkage": {
+          "Height": "100.000000",
+          "Width": "100.000000"
+        },
+        "collisionMm": 2.5,
+        "mesh": {
+          "Face Count": "1256",
+          "Mesh Type": "Triangle",
+          "Vertex Count": "667"
+        },
+        "solidify": false,
+        "solidifyStrength": 534070.75,
+        "freeze": null,
+        "lock": null,
+        "strengthen": null,
+        "hide3D": null,
+        "position": [
+          100,
+          1075
+        ],
+        "areaMm2": 50000.02,
+        "particleDistance": 12,
+        "fabric": 0,
+        "layer": 1,
+        "selected": false,
+        "seams": [
+          0
+        ],
+        "arrangement": {
+          "ArrangementName": "Arrangement Point",
+          "ArrangementOffsetX": "50",
+          "ArrangementOffsetY": "50",
+          "ArrangementOffsetZ": "50",
+          "ArrangementOrientation": "180",
+          "ArrangementType": "Curved"
+        },
+        "points": [
+          [
+            0,
+            1200
+          ],
+          [
+            200,
+            1200
+          ],
+          [
+            200,
+            950
+          ],
+          [
+            0,
+            950
+          ]
+        ],
+        "edges": [
+          {
+            "index": 0,
+            "mm": 200,
+            "type": "Straight type"
+          },
+          {
+            "index": 1,
+            "mm": 250,
+            "type": "Straight type"
+          },
+          {
+            "index": 2,
+            "mm": 200,
+            "type": "Straight type"
+          },
+          {
+            "index": 3,
+            "mm": 250,
+            "type": "Straight type"
+          }
+        ]
+      },
+      {
+        "index": 1,
+        "name": "V03Probe_B",
+        "uuid": "l1Tn46",
+        "nativeId": 94799,
+        "bounds": {
+          "widthMm": 200,
+          "heightMm": 300
+        },
+        "grainDegrees": 0,
+        "shrinkage": {
+          "Height": "100.000000",
+          "Width": "100.000000"
+        },
+        "collisionMm": 2.5,
+        "mesh": {
+          "Face Count": "1408",
+          "Mesh Type": "Triangle",
+          "Vertex Count": "744"
+        },
+        "solidify": false,
+        "solidifyStrength": 534070.75,
+        "freeze": null,
+        "lock": null,
+        "strengthen": null,
+        "hide3D": null,
+        "position": [
+          400,
+          1100
+        ],
+        "areaMm2": 56232.75,
+        "particleDistance": 12,
+        "fabric": 0,
+        "layer": 0,
+        "selected": false,
+        "seams": [
+          0
+        ],
+        "arrangement": {
+          "ArrangementName": "Arrangement Point",
+          "ArrangementOffsetX": "50",
+          "ArrangementOffsetY": "50",
+          "ArrangementOffsetZ": "50",
+          "ArrangementOrientation": "180",
+          "ArrangementType": "Curved"
+        },
+        "points": [
+          [
+            300,
+            1200
+          ],
+          [
+            500,
+            1200
+          ],
+          [
+            500,
+            950
+          ],
+          [
+            300,
+            950
+          ]
+        ],
+        "edges": [
+          {
+            "index": 0,
+            "mm": 227.3645,
+            "type": ""
+          },
+          {
+            "index": 1,
+            "mm": 250,
+            "type": "Straight type"
+          },
+          {
+            "index": 2,
+            "mm": 200,
+            "type": "Straight type"
+          },
+          {
+            "index": 3,
+            "mm": 250,
+            "type": "Straight type"
+          }
+        ]
+      }
+    ],
+    "fabrics": [
+      {
+        "index": 0,
+        "name": "FABRIC 1",
+        "uuid": null,
+        "frontMaterial": 0,
+        "roughness": 50,
+        "metalness": 0,
+        "color": "#FFFFFF"
+      }
+    ],
+    "avatars": [],
+    "avatarCount": 0,
+    "simulation": {
+      "quality": [
+        0,
+        0
+      ],
+      "animationFrame": 0,
+      "viewPoint": -1,
+      "showAvatar": null
+    },
+    "seamCount": 1,
+    "seamGroups": [
+      {
+        "index": 0,
+        "name": "Sewing_95755"
+      }
+    ]
+  },
+  "raw": {
+    "FabricList": [
+      {
+        "FabricName": "FABRIC 1",
+        "FabricUUID": "bPU9aT",
+        "FabricType": "None",
+        "strBaseColorHexCode": "#FFFFFF",
+        "FabricContent": "None"
+      }
+    ],
+    "SeamLinePairGroupList": [
+      {
+        "Name": "Sewing_95755",
+        "bIsTurned": false,
+        "FoldData": {
+          "iAngle": 180,
+          "iStrength": 5
+        },
+        "PairList": [
+          {
+            "First": {
+              "ShapeID": "dhEGpE",
+              "LengthParam": {
+                "fStart": 0.222222,
+                "fEnd": 0.5
+              },
+              "Direction": true
+            },
+            "Second": {
+              "ShapeID": "l1Tn46",
+              "LengthParam": {
+                "fStart": 1,
+                "fEnd": 0.730419
+              },
+              "Direction": false
+            }
+          }
+        ]
+      }
+    ],
+    "GradingRuleTableList": [],
+    "PatternList": [
+      {
+        "ID": "dhEGpE",
+        "CurrentFabricUUID": "bPU9aT",
+        "Name": "V03Probe_A",
+        "fGrainlineAngle": 0,
+        "strGrainlineOrientation": "One Way",
+        "IsClosed": true,
+        "strSuperImposeSide": "None",
+        "IsHalfSymmetric": false,
+        "ShapeInfo": {
+          "IsSlashed": false,
+          "LineList": [
+            {
+              "ID": "g9N3pO",
+              "PointList": [
+                {
+                  "ID": "YiFK0l",
+                  "PointType": "Straight",
+                  "GradingRuleID": -1,
+                  "Position": {
+                    "x": 0,
+                    "y": 1200
+                  }
+                },
+                {
+                  "ID": "ATV8cT",
+                  "PointType": "Straight",
+                  "GradingRuleID": -1,
+                  "Position": {
+                    "x": 200,
+                    "y": 1200
+                  }
+                }
+              ]
+            },
+            {
+              "ID": "1Czw8k",
+              "PointList": [
+                {
+                  "ID": "ATV8cT",
+                  "PointType": "Straight",
+                  "GradingRuleID": -1,
+                  "Position": {
+                    "x": 200,
+                    "y": 1200
+                  }
+                },
+                {
+                  "ID": "VJDnsZ",
+                  "PointType": "Straight",
+                  "GradingRuleID": -1,
+                  "Position": {
+                    "x": 200,
+                    "y": 950
+                  }
+                }
+              ]
+            },
+            {
+              "ID": "Q87ODj",
+              "PointList": [
+                {
+                  "ID": "VJDnsZ",
+                  "PointType": "Straight",
+                  "GradingRuleID": -1,
+                  "Position": {
+                    "x": 200,
+                    "y": 950
+                  }
+                },
+                {
+                  "ID": "8rsXSL",
+                  "PointType": "Straight",
+                  "GradingRuleID": -1,
+                  "Position": {
+                    "x": 0,
+                    "y": 950
+                  }
+                }
+              ]
+            },
+            {
+              "ID": "V60njN",
+              "PointList": [
+                {
+                  "ID": "8rsXSL",
+                  "PointType": "Straight",
+                  "GradingRuleID": -1,
+                  "Position": {
+                    "x": 0,
+                    "y": 950
+                  }
+                },
+                {
+                  "ID": "YiFK0l",
+                  "PointType": "Straight",
+                  "GradingRuleID": -1,
+                  "Position": {
+                    "x": 0,
+                    "y": 1200
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "InternalLineList": [
+          {
+            "LineList": [
+              {
+                "ID": "uNlfnh",
+                "PointList": [
+                  {
+                    "ID": "SppAcm",
+                    "PointType": "Straight",
+                    "GradingRuleID": -1,
+                    "Position": {
+                      "x": 20,
+                      "y": 1100
+                    }
+                  },
+                  {
+                    "ID": "4MJV5k",
+                    "PointType": "Straight",
+                    "GradingRuleID": -1,
+                    "Position": {
+                      "x": 80,
+                      "y": 1100
+                    }
+                  }
+                ]
+              }
+            ],
+            "ID": "rTjOyR",
+            "ShapeType": 1,
+            "IsClosed": false,
+            "FoldData": {
+              "iAngle": 180,
+              "iStrength": 5,
+              "bRenderFolded": true
+            }
+          }
+        ],
+        "ButtonHeadList": [],
+        "ButtonHoleList": [],
+        "NotchList": [],
+        "AnnotationList": [],
+        "ArrangementPointDataMap": {
+          "PointName": "Arrangement Point",
+          "fOffSetX": 0,
+          "fOffSetY": 0,
+          "fAngle": 0
+        }
+      },
+      {
+        "ID": "l1Tn46",
+        "CurrentFabricUUID": "bPU9aT",
+        "Name": "V03Probe_B",
+        "fGrainlineAngle": 0,
+        "strGrainlineOrientation": "One Way",
+        "IsClosed": true,
+        "strSuperImposeSide": "None",
+        "IsHalfSymmetric": false,
+        "ShapeInfo": {
+          "IsSlashed": false,
+          "LineList": [
+            {
+              "ID": "BjwYsx",
+              "PointList": [
+                {
+                  "ID": "q1sVt6",
+                  "PointType": "Straight",
+                  "GradingRuleID": -1,
+                  "Position": {
+                    "x": 300,
+                    "y": 1200
+                  }
+                },
+                {
+                  "ID": "UPjPYh",
+                  "PointType": "Polyline",
+                  "GradingRuleID": -1,
+                  "Position": {
+                    "x": 400,
+                    "y": 1250
+                  }
+                },
+                {
+                  "ID": "3J6n4h",
+                  "PointType": "Straight",
+                  "GradingRuleID": -1,
+                  "Position": {
+                    "x": 500,
+                    "y": 1200
+                  }
+                }
+              ]
+            },
+            {
+              "ID": "CecWim",
+              "PointList": [
+                {
+                  "ID": "3J6n4h",
+                  "PointType": "Straight",
+                  "GradingRuleID": -1,
+                  "Position": {
+                    "x": 500,
+                    "y": 1200
+                  }
+                },
+                {
+                  "ID": "8Rysfq",
+                  "PointType": "Straight",
+                  "GradingRuleID": -1,
+                  "Position": {
+                    "x": 500,
+                    "y": 950
+                  }
+                }
+              ]
+            },
+            {
+              "ID": "zz19an",
+              "PointList": [
+                {
+                  "ID": "8Rysfq",
+                  "PointType": "Straight",
+                  "GradingRuleID": -1,
+                  "Position": {
+                    "x": 500,
+                    "y": 950
+                  }
+                },
+                {
+                  "ID": "5CgO5r",
+                  "PointType": "Straight",
+                  "GradingRuleID": -1,
+                  "Position": {
+                    "x": 300,
+                    "y": 950
+                  }
+                }
+              ]
+            },
+            {
+              "ID": "8n0vt3",
+              "PointList": [
+                {
+                  "ID": "5CgO5r",
+                  "PointType": "Straight",
+                  "GradingRuleID": -1,
+                  "Position": {
+                    "x": 300,
+                    "y": 950
+                  }
+                },
+                {
+                  "ID": "q1sVt6",
+                  "PointType": "Straight",
+                  "GradingRuleID": -1,
+                  "Position": {
+                    "x": 300,
+                    "y": 1200
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "InternalLineList": [],
+        "ButtonHeadList": [],
+        "ButtonHoleList": [],
+        "NotchList": [],
+        "AnnotationList": [],
+        "ArrangementPointDataMap": {
+          "PointName": "Arrangement Point",
+          "fOffSetX": 0,
+          "fOffSetY": 0,
+          "fAngle": 0
+        }
+      }
+    ],
+    "SymmetricDataList": [
+      {
+        "SymmetricPatternID": "None",
+        "OriginPatternID": "dhEGpE"
+      },
+      {
+        "SymmetricPatternID": "None",
+        "OriginPatternID": "l1Tn46"
+      }
+    ],
+    "InstanceDataList": [
+      {
+        "OriginPatternID": "dhEGpE",
+        "InstancePatternIDArray": []
+      },
+      {
+        "OriginPatternID": "l1Tn46",
+        "InstancePatternIDArray": []
+      }
+    ]
+  }
+}
