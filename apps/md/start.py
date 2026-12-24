@@ -9,6 +9,8 @@ def start(root):
     if old:
         if old.busy:
             raise RuntimeError("MD Atelier is still processing a request")
+        if getattr(getattr(old.service, "animation", None), "active", None):
+            raise RuntimeError("Finish or cancel the animation recording before reconnecting")
         old.stop()
     # Reload our own modules only, on an explicit click in the plug-in menu.
     for name in tuple(sys.modules):

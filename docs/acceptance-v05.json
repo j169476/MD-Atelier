@@ -1,0 +1,139 @@
+{
+  "version": "2025.1.107",
+  "plugin": "0.5.0",
+  "pc2": {
+    "samples": [
+      {
+        "frame": 0,
+        "maxErrorMm": 0
+      },
+      {
+        "frame": 7,
+        "maxErrorMm": 0
+      },
+      {
+        "frame": 15,
+        "maxErrorMm": 0
+      }
+    ],
+    "frame6Bounds": [
+      [
+        -80,
+        830,
+        -100
+      ],
+      [
+        80,
+        930,
+        100
+      ]
+    ]
+  },
+  "mdd": {
+    "samples": [
+      {
+        "frame": 0,
+        "maxErrorMm": 0
+      },
+      {
+        "frame": 7,
+        "maxErrorMm": 0.000001
+      },
+      {
+        "frame": 15,
+        "maxErrorMm": 0
+      }
+    ],
+    "frame6Bounds": [
+      [
+        -20.000002,
+        800,
+        -100
+      ],
+      [
+        140,
+        900,
+        100
+      ]
+    ]
+  },
+  "timeline": {
+    "frame": 0,
+    "playback": [
+      0,
+      15
+    ],
+    "simulation": [
+      3,
+      12
+    ],
+    "simulationScope": "plugin_session",
+    "playbackScope": "native",
+    "fps": 30,
+    "fpsScope": "Alembic sampling and default export rate. Project fps is not exposed."
+  },
+  "cancelled": {
+    "frames": 3,
+    "stoppedAt": 5
+  },
+  "take": {
+    "vertexCount": 882,
+    "faceCount": 1636,
+    "topologySha256": "dfe330fe72975f3962b21ef615be358ed6323b94fb102608ea1c696440a0d3c4",
+    "correspondenceSha256": "d4480481ae668f61778acbef44d52e3a095611b903a86102b7534ef28869f919",
+    "frames": 10,
+    "preRoll": 3,
+    "nativeAdvances": 12,
+    "verification": "passed",
+    "blender": {
+      "version": "5.3.1",
+      "objects": [
+        "Qa05_A",
+        "Qa05_B"
+      ],
+      "uvCorners": 4908,
+      "materials": 1,
+      "images": 6,
+      "samples": [
+        {
+          "frame": 3,
+          "maxErrorMm": 0
+        },
+        {
+          "frame": 8,
+          "maxErrorMm": 0
+        },
+        {
+          "frame": 12,
+          "maxErrorMm": 0
+        }
+      ],
+      "verified": true
+    },
+    "replay": [
+      {
+        "frame": 3,
+        "maxErrorMm": 7e-7
+      },
+      {
+        "frame": 8,
+        "maxErrorMm": 8e-7
+      },
+      {
+        "frame": 12,
+        "maxErrorMm": 7e-7
+      }
+    ]
+  },
+  "cleanExit": true,
+  "relocatedBlender": {
+    "blender": "5.3.1",
+    "frames": 10,
+    "vertices": 882,
+    "objects": 2,
+    "uvCorners": 4908,
+    "relativeReferences": 8,
+    "maxErrorMm": 0.000063,
+    "images": 6
+  }
+}

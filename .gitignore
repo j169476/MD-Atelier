@@ -17,3 +17,8 @@ __pycache__/
 *.zfab
 *.obj
 *.mtl
+*.pc2
+*.mdd
+*.abc
+*.blend
+*.blend1

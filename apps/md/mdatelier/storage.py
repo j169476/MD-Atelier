@@ -34,7 +34,7 @@ class Store:
             if not root.is_dir():
                 continue
             for path in root.rglob("*"):
-                if path.suffix.lower() not in (*ASSETS.values(), ".obj") or not path.is_file():
+                if path.suffix.lower() not in (*ASSETS.values(), ".obj", ".mdd", ".pc2") or not path.is_file():
                     continue
                 asset = prefix + "/" + path.relative_to(root).as_posix()
                 if (not ext or path.suffix.lower() == "." + ext) and query in asset.casefold():
@@ -54,7 +54,11 @@ class Store:
               ":" not in op["asset"] and all(s not in ("", ".", "..") for s in parts), "Invalid asset path")
         root = self.sources[parts[0]].resolve()
         path = root.joinpath(*parts[1:]).resolve(strict=True)
-        suffix = ".obj" if op["op"] == "avatar.import" and op["asset"].lower().endswith(".obj") else ASSETS[op["op"]]
+        if op["op"] == "avatar.bind":
+            suffix = Path(op["asset"]).suffix.lower()
+            check(suffix in (".mdd", ".pc2"), "Expected MDD or PC2")
+        else:
+            suffix = ".obj" if op["op"] == "avatar.import" and op["asset"].lower().endswith(".obj") else ASSETS[op["op"]]
         check(path.is_relative_to(root) and path.is_file() and path.suffix.lower() == suffix,
               "Invalid asset or format")
         return path

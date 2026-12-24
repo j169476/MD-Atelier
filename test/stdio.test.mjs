@@ -11,17 +11,20 @@ import { call } from '../apps/mcp/server.mjs'
 import { tools, help, validate } from '../core/contracts.mjs'
 import { savedOutlines, render } from '../core/outline.mjs'
 
-test('SDK client discovers 17 tools and receives structured help without MD', async () => {
+test('SDK client discovers 18 tools and receives structured help without MD', async () => {
   await withMD(async (client, invoke) => {
     assert.deepEqual(
       (await client.listTools()).tools.map((t) => t.name),
       tools.map((t) => t.name),
     )
     const { topics, editTopics } = await invoke('md_help')
-    assert.equal(tools.length, 17)
+    assert.equal(tools.length, 18)
     assert.equal(topics.length, 18)
     assert.equal(editTopics.length, 21)
     const options = await invoke('md_help', { topic: 'md_export' })
+    const animated = await invoke('md_help', { topic: 'md_animation' })
+    assert.equal(animated.tool, 'md_animation')
+    assert.equal(animated.actions.bind.avatar, 0)
     assert.equal(options.example.maps.length, 6)
     validate('md_export', { expectedRevision: 'a'.repeat(24), ...options.example })
     for (const topic of [...topics, ...editTopics]) {
@@ -31,6 +34,53 @@ test('SDK client discovers 17 tools and receives structured help without MD', as
       validate(doc.tool, { expectedRevision: 'a'.repeat(24), operations: [doc.example] })
     }
   })
+})
+
+test('animation contract separates plans, immediate cancellation and frozen exports', () => {
+  const expectedRevision = 'a'.repeat(24),
+    recordingId = 'b'.repeat(32)
+  const plan = (action, opts = {}) => validate('md_animation', { action, expectedRevision, ...opts })
+  for (const action of ['cancel', 'progress']) validate('md_animation', { action, recordingId })
+  validate('md_animation', { action: 'status' })
+  validate('md_assets', { extension: 'mdd' })
+  validate('md_assets', { extension: 'pc2' })
+  plan('bind', { asset: 'inbox/a.mdd', avatar: 0, referenceObj: 'inbox/a.obj' })
+  plan('bind', { asset: 'inbox/a.PC2', avatar: 1, fps: 24, axes: ['X', 'Z', '-Y'], unit: 'cm' })
+  plan('range', { playback: [0, 100], simulation: [5, 50] })
+  plan('seek', { frame: 0 })
+  plan('record', { unifiedUV: true, maps: ['normal'], preRoll: 2 })
+  validate('md_export', {
+    format: 'animation',
+    expectedRevision,
+    recordingId,
+    allowPartial: true,
+    makeBlend: true,
+  })
+  for (const [action, args] of [
+    ['bind', { asset: 'inbox/x.pc2', avatar: 0 }],
+    ['bind', { asset: 'inbox/x.mdd', avatar: 0, fps: 30 }],
+    ['bind', { asset: 'inbox/x.mdd', avatar: 0, axes: ['X', '-X', 'Z'] }],
+    ['bind', { asset: 'inbox/x.mdd', avatar: 0, blender: 'x.exe' }],
+    ['bind', { asset: 'inbox/x.abc', avatar: 0 }],
+    ['range', {}],
+    ['range', { simulation: [2, 1] }],
+    ['range', { playback: [1, 3], simulation: [0, 2] }],
+    ['seek', { frame: 1.5 }],
+    ['seek', { frame: -1 }],
+    ['record', { preRoll: -1 }],
+    ['record', { maps: ['normal'] }],
+    ['record', { unifiedUV: true, textureSize: 200 }],
+    ['progress', { recordingId }],
+    ['cancel', {}],
+  ])
+    assert.throws(() => plan(action, args))
+  for (const args of [
+    { format: 'obj', recordingId },
+    { format: 'animation' },
+    { format: 'animation', recordingId, unit: 'm' },
+    { format: 'animation', recordingId, makeBlend: 'yes' },
+  ])
+    assert.throws(() => validate('md_export', { expectedRevision, ...args }))
 })
 
 test('OBJ, UV and simulation options reject conflicting or malformed inputs before transport', () => {

@@ -52,7 +52,7 @@ await withMD(async (client, invoke) => {
   }
   const caps = await call('md_capabilities')
   assert.equal(caps.version, '2025.1.107')
-  assert.equal(caps.pluginVersion, '0.4.0')
+  assert(['0.4.0','0.5.0'].includes(caps.pluginVersion))
   assert(caps.obj.native.importOBJW && caps.obj.native.pack && caps.obj.native.fit)
   const start = await call('md_inspect')
   assert(

@@ -85,7 +85,7 @@ export async function call(bridge, name, args = {}, signal) {
 
 export async function serve() {
   const bridge = new Bridge()
-  const server = new Server({ name: 'md-atelier', version: '0.4.0' }, { capabilities: { tools: {} } })
+  const server = new Server({ name: 'md-atelier', version: '0.5.0' }, { capabilities: { tools: {} } })
   server.setRequestHandler(ListToolsRequestSchema, async () => ({ tools }))
   server.setRequestHandler(CallToolRequestSchema, ({ params }, extra) =>
     call(bridge, params.name, params.arguments, extra.signal),

@@ -7,6 +7,8 @@ from .policy import ASSETS, check, plan_operations, valid_id
 from .storage import Store, digest
 from .obj import MAPS, UNITS, OBJ_KEYS, collision_obj, stage_avatar, is_obj_import, export_options, transform
 from .evidence import SimulationInterrupted
+from .animation import Animation
+from .recording import export_motion
 from .scene import identify, inspect, summary
 from .checks import diagnose, diff, readback, verify
 from .geometry import measure
@@ -32,6 +34,7 @@ class Service:
         self.project_id = uuid.uuid4().hex
         self.last_path = None
         self.topology = None
+        self.animation = Animation(self)
 
     def snapshot(self, *, saved=False, switched=False):
         scene = self.native.snapshot()
@@ -56,7 +59,8 @@ class Service:
         base = {"revision": rev, "topologyAvailable": self.topology is not None, **summary(scene)}
         if tool == "md_capabilities":
             return {**base, "connected": True, "backend": "marvelous", "version": self.native.version,
-                    "pluginVersion": "0.4.0", "sessionId": self.session,
+                    "pluginVersion": "0.5.0", "sessionId": self.session,
+                    "animation": self.animation.capabilities(),
                     "obj": {"avatarImport": "avatar.import with .obj, add only, collision geometry",
                             "units": list(UNITS), "exportOptions": sorted(OBJ_KEYS), "maps": list(MAPS),
                             "native": getattr(self.native, "obj_api", {}),
@@ -74,7 +78,13 @@ class Service:
                     "measurements": ["distance", "angle", "edge", "edges", "compare", "perimeter", "area", "bounds"],
                     "unobservable": ["full 3D pose", "live seam intervals", "live internal lines"],
                     "operations": list(self.catalog), "planTtlSeconds": 600, "maxOperations": 32,
-                    "coordinates": "2D mm, +Y up, zero-based indices", "formats": ["zprj", "zpac", "obj", "fbx", "glb", "png", "json"]}
+                    "coordinates": "2D mm, +Y up, zero-based indices", "formats": ["zprj", "zpac", "obj", "fbx", "glb", "png", "json", "animation"]}
+        if tool == "md_animation":
+            return {**base, **self.animation.call(args, scene, rev)}
+        if self.animation.active:
+            check(tool in ("md_inspect", "md_diagnose", "md_measure", "md_verify", "md_diff") or
+                  tool == "md_document" and args.get("action", "status") == "status",
+                  "Recording in progress. Query md_animation progress or cancel first.")
         if tool == "md_inspect":
             return {**base, **inspect(scene, args, self.native.arrangements)}
         if tool == "md_document" and args.get("action", "status") == "status":
@@ -115,6 +125,13 @@ class Service:
         if tool in ("md_export", "md_checkpoint"):
             category = "checkpoints" if tool == "md_checkpoint" else "exports"
             fmt = "zprj" if category == "checkpoints" else args["format"]
+            if fmt == "animation":
+                check(set(args) <= {"expectedRevision", "format", "recordingId", "allowPartial", "makeBlend"}
+                      and valid_id(args.get("recordingId")) and all(type(args.get(k, False)) is bool
+                      for k in ("allowPartial", "makeBlend")), "Invalid animation export options")
+                artifact = export_motion(self.store, args, rev)
+                return {**base, "artifact": artifact, "category": category,
+                        "verification": artifact["animation"]["verification"]}
             check(fmt in ("zprj", "zpac", "obj", "fbx", "glb", "png", "json"), "Unsupported format")
             if fmt == "obj":
                 opts = export_options(args)
@@ -204,6 +221,8 @@ class Service:
         plan = self.plans.pop(key, None)
         check(plan and plan["expires"] > time.monotonic(), "Plan absent, expired or already consumed")
         check(plan["revision"] == rev, "Stale plan. Read the current scene and plan again.")
+        if "animation" in plan:
+            return self.animation.apply(plan, scene, rev)
         if "topologyExportId" in plan:
             check(self.topology and self.topology["exportId"] == plan["topologyExportId"],
                   "Stale topology. Inspect and plan again.")

@@ -22,6 +22,18 @@ MD Atelier connects Codex to MD through a local MCP server. You can review a pla
 
 > Pack the garment UVs into 0–1 on a working copy. Bake all six maps at 2K, check the UVs and material links, and put the OBJ, MTL and textures in a ZIP.
 
+> Bind walk.mdd from the inbox to my OBJ collider. Set playback to frames 0–90. Let the garment settle for ten frames and record frames 10–90. Include materials and UVs, and give me a Blender scene I can play after unzipping it.
+
+## Animation in v0.5
+
+- **Animate an OBJ collider.** The `bind` action in `md_animation` accepts MDD or PC2. It checks the reference vertices, saves a checkpoint, appends an animated copy and verifies positions at the first, middle and last frames before removing the static collider. The replacement gets a new identity. Avatar rigs and materials are excluded.
+- **Control playback and recording.** `range` sets the native MD playback range and a simulation range scoped to the plug-in session. `seek` jumps to a frame and reads it back. Start a take with `record`, query `progress` or `cancel` at a frame boundary. Pre-roll settles the cloth before the first exported frame.
+- **Deliver a moving garment.** `md_export` with `format=animation` bundles an indexed OBJ, MDD, MTL, textures and timing metadata. Use `makeBlend=true` to add a ready-to-play `garment.blend` with one object per exported piece. Extract the whole ZIP and keep its caches and textures next to the scene.
+
+**Dependencies.** The tested MD Python build has no direct MDD binding API. Cache conversion and `.blend` creation use a local Blender background process, tested with Blender 5.3.1. The plug-in searches the standard Windows installation directory. For a custom installation, set `MD_ATELIER_BLENDER` to the full path to `blender.exe` before launching MD. Seeking, recording an existing animation and exporting the base OBJ + MDD bundle can run without Blender.
+
+[Animation guide](docs/USAGE-v0.5.md) · [Live test notes](docs/ACCEPTANCE-v0.5.md) (Chinese) · [Frame verification data](docs/acceptance-v05.json)
+
 ## OBJ and simulation in v0.4
 
 - **Append a collider.** `avatar.import` reads OBJ positions and faces as a collision avatar. Set the unit or scale, signed axis mapping and translation in millimeters. The collider excludes materials and rigging.
@@ -62,9 +74,9 @@ Start a new Codex conversation and ask “Connect to MD and tell me how many pat
 npm run doctor -- --codex
 ```
 
-A successful check lists 17 tools and reports the MD version and current project state.
+A successful check lists 18 tools and reports the MD version and current project state.
 
-To upgrade an existing installation, update the source and dependencies in its original directory, rerun `npm run setup` and restart the plug-in in MD. Check that Codex points to the same installation and confirm `md_capabilities.pluginVersion` is `0.4.0` in a new conversation.
+To upgrade an existing installation, update the source and dependencies in its original directory, rerun `npm run setup` and restart the plug-in in MD. Check that Codex points to the same installation and confirm `md_capabilities.pluginVersion` is `0.5.0` in a new conversation.
 
 ## Working copies and editing limits
 
@@ -80,6 +92,7 @@ To upgrade an existing installation, update the source and dependencies in its o
 - [v0.3 live tests](docs/ACCEPTANCE-v0.3.md) · [Machine-readable results](docs/acceptance-v03.json) · [v0.2 live tests](docs/ACCEPTANCE-v0.2.md)
 - `npm test` and `npm run preview:edit` run offline and require a separate Python 3.11+ installation. `npm run test:live` and `npm run test:edit` operate on a running MD instance and require a blank scene and a local `inbox/Atlantic.zprj`.
 - `npm run test:obj` creates its own OBJ and sewn panels in a fresh, empty MD project. It checks avatar import, motion and texture files, then compares the final blank scene to its starting checkpoint.
+- `npm run test:animation` generates a collider, MDD and PC2 in an empty MD project. It checks binding, seeking, pre-roll, cancellation, continuous recording and Blender playback. Requires Blender.
 
 ## License
 

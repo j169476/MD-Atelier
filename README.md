@@ -22,6 +22,18 @@ MD Atelier 通过本地 MCP 服务连接 Codex 和 MD。你可以先看计划和
 
 > 在工作副本中把衣服的 UV 排进 0–1，烘焙六张 2K 贴图。检查 OBJ 的 UV、MTL 和贴图链接，打成 ZIP。
 
+> 给当前 OBJ 碰撞人台绑定 inbox 里的 walk.mdd。播放范围设为 0–90 帧。前 10 帧让衣服稳定，第 10–90 帧录制服装。把材质和 UV 一起导出，给我一份解压后能在 Blender 播放的工程。
+
+## v0.5 的动画工作流
+
+- **人台动画。** `md_animation` 的 `bind` 将 MDD 或 PC2 缓存应用到指定的 OBJ 碰撞人台。插件检查原始点序，保存检查点，追加动画副本并在首、中、末帧核对坐标。通过后才移除原静态碰撞体。替换会改变人台标识，不能保留骨骼和原人台材质。
+- **时间轴和录制。** `range` 设置 MD 原生播放范围和当前插件会话的模拟范围。`seek` 定位并回读指定帧。`record` 支持预备段，`progress` 查询进度，`cancel` 在帧边界停止。预备段不写入成品。
+- **动态交付。** `md_export` 的 `format=animation` 输出有序 OBJ、MDD、MTL、纹理和帧信息。选择 `makeBlend=true` 还会生成分件的 `garment.blend`。解压整个 ZIP 后打开，保留同目录的缓存和纹理文件。
+
+**依赖**　这版 MD 的 Python 接口未提供直接绑定 MDD 的入口。缓存转换和生成 `.blend` 使用本机 Blender 后台进程，实测版本为 5.3.1。插件会查找 Windows 标准安装目录，也可在启动 MD 前设置 `MD_ATELIER_BLENDER` 为 `blender.exe` 的完整路径。已有动画的定位、录制和基础 OBJ + MDD 导出可独立运行。
+
+[动画指南与示例](docs/USAGE-v0.5.md) · [实机验收记录](docs/ACCEPTANCE-v0.5.md) · [逐帧回读数据](docs/acceptance-v05.json)
+
 ## v0.4 的 OBJ 和模拟工作流
 
 - **追加人台。** `avatar.import` 可将 OBJ 顶点和面作为碰撞几何追加。支持单位、缩放、轴向与毫米偏移。材质和骨骼不随碰撞几何导入。
@@ -62,9 +74,9 @@ npm run register
 npm run doctor -- --codex
 ```
 
-连接成功时会列出 17 个工具，并显示 MD 版本和当前工程状态。
+连接成功时会列出 18 个工具，并显示 MD 版本和当前工程状态。
 
-从旧版升级时，在原安装目录更新源码和依赖，重新运行 `npm run setup`，并在 MD 中重新启动插件。确认 Codex 的注册路径指向同一安装目录，在新对话中检查 `md_capabilities.pluginVersion` 为 `0.4.0`。
+从旧版升级时，在原安装目录更新源码和依赖，重新运行 `npm run setup`，并在 MD 中重新启动插件。确认 Codex 的注册路径指向同一安装目录，在新对话中检查 `md_capabilities.pluginVersion` 为 `0.5.0`。
 
 ## 工作副本和编辑范围
 
@@ -80,6 +92,7 @@ npm run doctor -- --codex
 - [v0.3 实机验收](docs/ACCEPTANCE-v0.3.md) · [回读数据](docs/acceptance-v03.json) · [v0.2 实机验收](docs/ACCEPTANCE-v0.2.md)
 - `npm test` 和 `npm run preview:edit` 在离线环境运行，需要单独安装 Python 3.11 或更高版本。`npm run test:live` 和 `npm run test:edit` 会操作真实 MD，需要空白工程和本地 `inbox/Atlantic.zprj`。
 - `npm run test:obj` 在真实 MD 的全新空白工程中生成测试版片和 OBJ，验收追加人台、模拟和贴图包，结束后重新核对空白场景。无需外部模型。
+- `npm run test:animation` 在全新空白 MD 工程中生成测试体、MDD 和 PC2，检验绑定、定位、预备段、中途取消、连续录制和 Blender 回读。需要 Blender。
 
 ## 许可
 

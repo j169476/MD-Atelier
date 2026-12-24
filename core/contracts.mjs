@@ -49,6 +49,8 @@ const object = (properties, required = []) => ({
 })
 const name = { type: 'string', minLength: 1, maxLength: 256 }
 const number = { type: 'number' }
+const frame = { ...count, maximum: 99999 }
+const interval = { type: 'array', minItems: 2, maxItems: 2, items: frame }
 const tolerance = { ...number, minimum: 0, maximum: 10000 }
 const xy = { type: 'array', minItems: 2, maxItems: 2, items: number }
 const selector = (prefix, more = {}) => {
@@ -87,7 +89,7 @@ const tool = (name, description, properties = {}, required = []) => ({
   description,
   inputSchema: object(properties, required),
   annotations: {
-    readOnlyHint: !['md_apply', 'md_checkpoint', 'md_export'].includes(name),
+    readOnlyHint: !['md_apply', 'md_checkpoint', 'md_export', 'md_animation'].includes(name),
     openWorldHint: false,
   },
 })
@@ -100,7 +102,7 @@ export const tools = [
   tool(
     'md_help',
     'List md_plan and md_edit operations, or use topic=md_export for OBJ texture options. Works offline.',
-    { topic: choices(...ops, ...editOps, 'md_export') },
+    { topic: choices(...ops, ...editOps, 'md_export', 'md_animation') },
   ),
   tool(
     'md_inspect',
@@ -170,7 +172,7 @@ export const tools = [
     'md_assets',
     'Search the local MD asset library and project inbox. Use returned asset IDs unchanged for imports.',
     {
-      extension: choices('zfab', 'avt', 'zpac', 'zprj', 'obj'),
+      extension: choices('zfab', 'avt', 'zpac', 'zprj', 'obj', 'mdd', 'pc2'),
       query: { type: 'string', maxLength: 100 },
       ...page,
     },
@@ -243,11 +245,45 @@ export const tools = [
     ['action'],
   ),
   tool(
+    'md_animation',
+    'Read status. bind (MDD or PC2 to an existing OBJ avatar by index), range (inclusive playback and simulation), seek and record require expectedRevision and produce a plan for md_apply. progress or cancel by recordingId. See md_help topic=md_animation. Native 30 fps.',
+    {
+      action: choices('status', 'bind', 'range', 'seek', 'record', 'progress', 'cancel'),
+      expectedRevision: revision,
+      recordingId: id,
+      frame,
+      playback: interval,
+      simulation: interval,
+      preRoll: frame,
+      outputFps: { type: 'integer', minimum: 1, maximum: 240 },
+      avatar: count,
+      asset: { ...name, maxLength: 512 },
+      referenceObj: { ...name, maxLength: 512 },
+      fps: { ...number, minimum: 1, maximum: 240 },
+      axes,
+      unit: objFields.unit,
+      scale: { ...number, minimum: 0.0001, maximum: 1000 },
+      translationMm: {
+        type: 'array',
+        minItems: 3,
+        maxItems: 3,
+        items: { ...number, minimum: -100000, maximum: 100000 },
+      },
+      unifiedUV: flag,
+      maps: objFields.maps,
+      textureSize: objFields.textureSize,
+    },
+    ['action'],
+  ),
+  tool(
     'md_export',
-    'Export to a new directory. JSON binds topology and may change UUIDs. ZPRJ changes the work path. OBJ unifiedUV defaults to baking diffuse. Use maps for PBR channels, uv.layout separately for a single tile. Check artifact.obj for actual dimensions, texture links and warnings.',
+    'Export to a new directory. JSON binds topology and may change UUIDs. ZPRJ changes the work path. OBJ unifiedUV defaults to baking diffuse. Use uv.layout separately for one tile. For animation give recordingId and optionally makeBlend. Check artifact.obj or artifact.animation.',
     {
       expectedRevision: revision,
-      format: choices('zprj', 'zpac', 'obj', 'fbx', 'glb', 'png', 'json'),
+      format: choices('zprj', 'zpac', 'obj', 'fbx', 'glb', 'png', 'json', 'animation'),
+      recordingId: id,
+      makeBlend: flag,
+      allowPartial: flag,
       ...objFields,
       includeAvatar: flag,
       singleObject: flag,
@@ -418,6 +454,12 @@ export function validate(name, args) {
       throw Error('OBJ axes must be a signed permutation')
   }
   if (name === 'md_export') {
+    if (args.format === 'animation') {
+      fields(['expectedRevision', 'format', 'recordingId'], ['allowPartial', 'makeBlend'])
+      return
+    }
+    if (['allowPartial', 'makeBlend', 'recordingId'].some((k) => k in args))
+      throw Error('Animation options require format=animation')
     if (args.format !== 'obj' && Object.keys(objFields).some((k) => k in args))
       throw Error('OBJ options require format=obj')
     if (args.format === 'obj') {
@@ -462,6 +504,47 @@ export function validate(name, args) {
     )
       throw Error('Expected fields ' + required.join(', ') + ' optional ' + allowed.join(', '))
   }
+  if (name === 'md_animation') {
+    const required = ['action', 'expectedRevision']
+    switch (args.action) {
+      case 'status':
+        fields(['action'], ['recordingId'])
+        break
+      case 'progress':
+      case 'cancel':
+        fields(['action', 'recordingId'])
+        break
+      case 'seek':
+        fields([...required, 'frame'])
+        break
+      case 'range':
+        fields(required, ['playback', 'simulation'])
+        if (!args.playback && !args.simulation) throw Error('Specify playback or simulation')
+        for (const r of [args.playback, args.simulation])
+          if (r && r[0] >= r[1]) throw Error('Ranges must be increasing')
+        if (
+          args.playback &&
+          args.simulation &&
+          (args.simulation[0] < args.playback[0] || args.simulation[1] > args.playback[1])
+        )
+          throw Error('Simulation outside playback')
+        break
+      case 'record':
+        fields(required, ['preRoll', 'unifiedUV', 'maps', 'textureSize', 'outputFps'])
+        if (!args.unifiedUV && (args.maps || args.textureSize)) throw Error('Enable unifiedUV to bake maps')
+        break
+      case 'bind':
+        fields(
+          [...required, 'avatar', 'asset'],
+          ['referenceObj', 'unit', 'scale', 'translationMm', 'axes', 'fps'],
+        )
+        transform(args)
+        if (!/\.(mdd|pc2)$/i.test(args.asset) || /\.pc2$/i.test(args.asset) !== 'fps' in args)
+          throw Error('Use MDD with embedded times or PC2 with source fps')
+        if (args.referenceObj && !/\.obj$/i.test(args.referenceObj)) throw Error('Expected OBJ reference')
+        break
+    }
+  }
   if (name === 'md_document') {
     const action = args.action ?? 'status'
     if (action === 'status') fields([], ['action'])
@@ -505,9 +588,37 @@ export function help(topic) {
       topics: ops,
       editTopics: editOps,
       exportTopic: 'md_export',
+      animationTopic: 'md_animation',
       editWorkflow:
         'md_export format=json → md_topology → md_edit → review rebuild and preview → md_apply → md_verify → md_document saveAs',
       workflow: 'md_inspect → md_plan → md_apply → md_inspect / md_view → md_export → md_verify',
+    }
+  if (topic === 'md_animation')
+    return {
+      tool: topic,
+      workflow:
+        'status → bind → range → seek or record → progress / cancel → md_export format=animation. For each plan supply expectedRevision, review then md_apply once. Poll the returned recordingId. Reread the revision after recording.',
+      actions: {
+        status: { action: 'status' },
+        bind: { action: 'bind', avatar: 0, asset: 'inbox/body.mdd', unit: 'mm' },
+        range: { action: 'range', playback: [0, 60], simulation: [10, 60] },
+        seek: { action: 'seek', frame: 10 },
+        record: {
+          action: 'record',
+          preRoll: 10,
+          unifiedUV: true,
+          maps: ['diffuse', 'normal'],
+          textureSize: 1024,
+        },
+        progress: { action: 'progress', recordingId: '<id>' },
+        cancel: { action: 'cancel', recordingId: '<id>' },
+      },
+      export: { format: 'animation', recordingId: '<id>', makeBlend: true },
+      notes: [
+        'Blender converts MDD or PC2 to an animated replacement for the selected collider. Match frame zero or specify referenceObj. PC2 requires source fps. Native samples are at 30 fps.',
+        'Playback is native. Simulation range is project and session scoped. Pre-roll advances frames before simulation start. Only captured frames are exported.',
+        'Choose maps at record time. A cancelled take needs allowPartial and two captured frames.',
+      ],
     }
   if (topic === 'md_export')
     return {

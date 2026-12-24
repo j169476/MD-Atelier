@@ -134,6 +134,11 @@ class Native:
                "pack": callable(getattr(util, "UVPacking", None)),
                "explicitWeld": hasattr(ApiTypes, "WELD_TYPE")}
     version = ".".join(map(str, [util.GetMajorVersion(), util.GetMinorVersion(), util.GetPatchVersion()]))
+    animation_api = {name: callable(getattr(util, name, None)) for name in (
+        "MoveAnimationFrame", "GetCurrentAnimationFrame", "GetStartAnimationFrame", "GetEndAnimationFrame",
+        "SetStartAnimationFrame", "SetEndAnimationFrame", "RunAnimationRecording", "SetAnimationRecording",
+        "DeleteAvatar")}
+    animation_api["ImportAlembic"] = callable(getattr(imp, "ImportAlembic", None))
     edit_api = {name: callable(getattr(pat, name, None)) for name in (
         "CreatePatternWithPoints", "CreateInternalShapeWithPoints", "AddSeamlinePairGroup",
         "DeletePatternPiece", "SetPatternPieceMove", "ExportPatternJSON",
@@ -153,6 +158,8 @@ class Native:
                 "avatars": ex.GetAvatarNameListW(), "avatarCount": optional(ex, "GetAvatarCount"),
                 "simulation": {"quality": optional(util, "GetSimulationQuality"),
                                "animationFrame": optional(util, "GetCurrentAnimationFrame"),
+                               "playbackStart": optional(util, "GetStartAnimationFrame"),
+                               "playbackEnd": optional(util, "GetEndAnimationFrame"),
                                "viewPoint": optional(util, "GetViewPoint"),
                                "showAvatar": optional(util, "IsShowAvatar")},
                 "seamCount": seams, "seamGroups": [
@@ -160,6 +167,41 @@ class Native:
 
     def arrangements(self):
         return pat.GetArrangementList()
+
+    def seek(self, frame):
+        util.MoveAnimationFrame(frame)
+        if abs(util.GetCurrentAnimationFrame() - frame) > .0001:
+            raise RuntimeError("MD did not seek to the requested frame")
+
+    def playback(self, start, end):
+        if start > util.GetEndAnimationFrame():
+            util.SetEndAnimationFrame(end)
+        util.SetStartAnimationFrame(start)
+        util.SetEndAnimationFrame(end)
+        if (util.GetStartAnimationFrame(), util.GetEndAnimationFrame()) != (start, end):
+            raise RuntimeError("MD did not accept playback range")
+
+    def import_motion(self, path):
+        options = ApiTypes.ImportAlembicOption()
+        options.aLoadType = True
+        # MD 2025.1.107 reads a metre in the Blender ABC as 100 mm at scale 1.
+        options.aScale = 10
+        options.aUnit = 1.0
+        options.boolAddArrangementPoints = False
+        options.boolAutoCreateFittingSuit = False
+        options.boolAlignBottonToGround = False
+        options.boolMoveGarmentToStartPosition = False
+        options.morphingFrameCount = 1
+        require_success(imp.ImportAlembic(path.as_posix(), options), "ImportAlembic")
+
+    def delete_avatar(self, index):
+        require_success(util.DeleteAvatar([index]), "DeleteAvatar")
+
+    def record_step(self, current):
+        # This build advances one native cache frame per call. Never count an unconfirmed advance.
+        util.RunAnimationRecording(current, current + 1)
+        if abs(util.GetCurrentAnimationFrame() - current - 1) > .0001:
+            raise RuntimeError("Native recording did not advance exactly one frame")
 
     def edit_step(self, op, scene):
         """Private lowering targets. Neither is exposed to raw MCP operations."""

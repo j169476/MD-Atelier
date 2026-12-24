@@ -16,7 +16,7 @@ def index(s, count):
 
 
 class Mesh:
-    def __init__(self, path, *, edges=False):
+    def __init__(self, path, *, edges=False, correspondence=False):
         self.vertices = []
         self.groups = defaultdict(set)
         self.faces = self.corners = self.uv_corners = 0
@@ -60,13 +60,15 @@ class Mesh:
                             for k in (0, 1):
                                 self.uv_min[k] = min(self.uv_min[k], uv[k])
                                 self.uv_max[k] = max(self.uv_max[k], uv[k])
-                            if edges:
+                            if edges or correspondence:
                                 mapping.update(struct.pack("<dd", *uv))
                     n = len(ids)
                     check(n >= 3 and len(set(ids)) == n, "Invalid OBJ face")
                     self.faces += 1
                     self.corners += n
                     self.uv_corners += len(uvs)
+                    if correspondence and not edges:
+                        self.groups.setdefault(group, None)
                     topology.update(struct.pack("<" + "I" * (n + 1), n, *ids))
                     if uvs:
                         self.tiles.add(tuple(math.floor(sum(x[k] for x in uvs)/len(uvs)) for k in (0, 1)))

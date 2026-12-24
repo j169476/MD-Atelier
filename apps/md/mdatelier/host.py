@@ -70,6 +70,8 @@ class Host:
             item = next(self.queue.glob("*.ready"), None)
             if item and re.fullmatch("[0-9a-f]{32}", item.stem):
                 self.accept(item)
+            # Service enquiries and cancellation before advancing one native frame.
+            self.service.animation.tick()
         except Exception:
             (self.base / "last-error.log").write_text(traceback.format_exc(), encoding="utf-8")
         finally:
