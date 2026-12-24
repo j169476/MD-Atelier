@@ -19,6 +19,14 @@
     "placement": "[X,Y,offset]，X、Y 为 0 到 100 的整数，offset 为 0 到 300 的整数",
     "view": "front, back, left, right, top, bottom, threeQuarterLeft, threeQuarterRight, fit",
     "steps": "1–300 的整数",
+    "axes": "依次指定输出 X、Y、Z 取自哪根输入轴，每轴使用一次。如 [X,Z,-Y] 表示 (x,z,-y)。",
+    "unit": "mm（默认）、cm、m、in、ft。与 scale 互斥。",
+    "objScale": "每个 OBJ 单位对应的毫米数，0.0001 到 1000。",
+    "offset3": "[X,Y,Z]，以毫米为单位。",
+    "uvMode": "fit 将当前排布适配到第一个 UV 图块，pack 重新排布全部版片。",
+    "uvMargin": "相对间距，0 到 0.25，默认 0.01。",
+    "stepMode": "counted 默认逐步计数，batch 整批提交，无法确认实际步数。",
+    "stretchLimit": "边长变为模拟前的多少倍时报告拉伸。默认 1.2，可选 1 到 100。",
     "id": "32 位十六进制检查点 ID"
   },
   "operations": {
@@ -192,13 +200,20 @@
       }
     },
     "avatar.import": {
-      "help": "加载 AVT 模特，单独执行。",
+      "help": "单独追加 AVT 或 OBJ 人台。OBJ 作为碰撞几何，不导入材质。单位、轴向、偏移和自动落地选项仅用于 OBJ。",
       "fields": {
-        "asset": "asset"
+        "asset": "asset",
+        "unit?": "unit",
+        "scale?": "objScale",
+        "axes?": "axes",
+        "translationMm?": "offset3",
+        "autoTranslate?": "bool"
       },
       "example": {
         "op": "avatar.import",
-        "asset": "library/Avatar/Female/FV2.1_Mia.avt"
+        "asset": "inbox/collider.obj",
+        "unit": "m",
+        "axes": ["X", "Z", "-Y"]
       }
     },
     "garment.import": {
@@ -241,10 +256,17 @@
         "checkpointId": "0123456789abcdef0123456789abcdef"
       }
     },
+    "uv.layout": {
+      "help": "单独提交。先建立检查点，再修改服装 UV 并检查导出范围。随后 md_export 使用 format=obj 和 unifiedUV=true。",
+      "fields": { "mode": "uvMode", "margin?": "uvMargin" },
+      "example": { "op": "uv.layout", "mode": "fit", "margin": 0.01 }
+    },
     "simulate": {
-      "help": "按当前模拟参数运行指定帧数。复杂工程先小步试算。",
+      "help": "记录模拟前后的服装网格签名、毫米位移和分片拉伸。逐步模式统计成功的 Simulate(1) 调用，非独立求解器读数。",
       "fields": {
-        "steps": "steps"
+        "steps": "steps",
+        "stepMode?": "stepMode",
+        "stretchLimit?": "stretchLimit"
       },
       "example": {
         "op": "simulate",

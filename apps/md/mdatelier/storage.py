@@ -34,7 +34,7 @@ class Store:
             if not root.is_dir():
                 continue
             for path in root.rglob("*"):
-                if path.suffix.lower() not in ASSETS.values() or not path.is_file():
+                if path.suffix.lower() not in (*ASSETS.values(), ".obj") or not path.is_file():
                     continue
                 asset = prefix + "/" + path.relative_to(root).as_posix()
                 if (not ext or path.suffix.lower() == "." + ext) and query in asset.casefold():
@@ -54,7 +54,8 @@ class Store:
               ":" not in op["asset"] and all(s not in ("", ".", "..") for s in parts), "Invalid asset path")
         root = self.sources[parts[0]].resolve()
         path = root.joinpath(*parts[1:]).resolve(strict=True)
-        check(path.is_relative_to(root) and path.is_file() and path.suffix.lower() == ASSETS[op["op"]],
+        suffix = ".obj" if op["op"] == "avatar.import" and op["asset"].lower().endswith(".obj") else ASSETS[op["op"]]
+        check(path.is_relative_to(root) and path.is_file() and path.suffix.lower() == suffix,
               "Invalid asset or format")
         return path
 
@@ -82,7 +83,11 @@ class Store:
         else:
             native.export(path, args)
         check(path.is_file() and path.stat().st_size, "Empty output")
-        artifact = {**record(path), "id": key, "format": fmt, "sourceRevision": revision,
+        extra = {}
+        if fmt == "obj":
+            from .materials import audit_obj
+            extra["obj"] = audit_obj(path, args)
+        artifact = {**record(path), **extra, "id": key, "format": fmt, "sourceRevision": revision,
                     "created": datetime.now(timezone.utc).isoformat(),
                     "files": [record(s) for s in folder.rglob("*") if s.is_file() and s != path]}
         if fmt == "zprj":

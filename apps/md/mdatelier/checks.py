@@ -80,8 +80,9 @@ def readback(before, after, operations, results, source):
     expected = {}
     counts = summary(before)
     adds = Counter()
+    evidence = []
     positions = {i: p.get("points", []) for i, p in enumerate(before["patterns"])}
-    for op, out in zip(operations, results):
+    for op_index, (op, out) in enumerate(zip(operations, results)):
         kind = op["op"]
         i = op.get("pattern")
         if kind in ("pattern.create", "pattern.copy"):
@@ -106,6 +107,18 @@ def readback(before, after, operations, results, source):
             adds["seamCount"] += 1
         elif kind in ("fabric.import", "avatar.import"):
             adds["fabricCount" if kind == "fabric.import" else "avatarCount"] += 1
+            if kind == "avatar.import" and "obj" in out:
+                for key in ("patternCount", "seamCount", "fabricCount"):
+                    expected[("scene", 0, key)] = counts[key]
+                for j, pattern in enumerate(before["patterns"]):
+                    for field in ("name", "points", "fabric"):
+                        if field in pattern:
+                            expected[("patterns", j, field)] = pattern[field]
+                kept = not (Counter(before["avatars"]) - Counter(after["avatars"]))
+                evidence.append({"field":"existingAvatars", "result":"passed" if kept else "failed"})
+        elif kind in ("simulate", "uv.layout"):
+            evidence.append({"field":kind, "operationIndex":op_index,
+                             "result":out.get("verification", "unverified"), "state":out.get("state")})
         elif kind == "garment.import":
             expected[("scene", 0, "garmentAdded")] = True
         elif kind == "project.new":
@@ -119,7 +132,7 @@ def readback(before, after, operations, results, source):
         expected[("scene", 0, field)] = counts[field] + amount
     observed = {**summary(after), "workingPath": (after.get("path") or "").replace("\\", "/").casefold(),
                 "garmentAdded": len(after["patterns"]) > len(before["patterns"])}
-    checks = []
+    checks = evidence
     for (section, i, key), want in expected.items():
         items = after.get(section, [])
         obj = observed if section == "scene" else (items[i] if i < len(items) else {})
@@ -130,7 +143,7 @@ def readback(before, after, operations, results, source):
             row.update(expected=want, actual=actual)
         checks.append(row)
     return {"verification": verdict([c["result"] for c in checks]), "checks": checks,
-            "scope": "Final observable fields and counts only. Seam counts do not verify edge pairing."}
+            "scope": "Final observable fields, counts and per-operation mesh evidence. Seam counts do not verify edge pairing."}
 
 
 def diff(left, right, args):

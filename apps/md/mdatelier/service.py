@@ -5,6 +5,8 @@ import uuid
 
 from .policy import ASSETS, check, plan_operations, valid_id
 from .storage import Store, digest
+from .obj import MAPS, UNITS, OBJ_KEYS, collision_obj, stage_avatar, is_obj_import, export_options, transform
+from .evidence import SimulationInterrupted
 from .scene import identify, inspect, summary
 from .checks import diagnose, diff, readback, verify
 from .geometry import measure
@@ -54,7 +56,13 @@ class Service:
         base = {"revision": rev, "topologyAvailable": self.topology is not None, **summary(scene)}
         if tool == "md_capabilities":
             return {**base, "connected": True, "backend": "marvelous", "version": self.native.version,
-                    "pluginVersion": "0.3.0", "sessionId": self.session,
+                    "pluginVersion": "0.4.0", "sessionId": self.session,
+                    "obj": {"avatarImport": "avatar.import with .obj, add only, collision geometry",
+                            "units": list(UNITS), "exportOptions": sorted(OBJ_KEYS), "maps": list(MAPS),
+                            "native": getattr(self.native, "obj_api", {}),
+                            "layout": "uv.layout is a separate, checkpointed UV edit"},
+                    "simulationEvidence": {"default": "counted", "modes": ["counted", "batch"],
+                        "solverCounterAvailable": False, "quantiles": ["median", "p90", "p95", "p99", "max"]},
                     "editOperations": list(self.edits), "editRequires": "current md_export format=json",
                     "editApi": getattr(self.native, "edit_api", {}),
                     "editUnsupported": ["custom folds", "partial or compound seams", "3D drape retention",
@@ -108,7 +116,14 @@ class Service:
             category = "checkpoints" if tool == "md_checkpoint" else "exports"
             fmt = "zprj" if category == "checkpoints" else args["format"]
             check(fmt in ("zprj", "zpac", "obj", "fbx", "glb", "png", "json"), "Unsupported format")
-            check(fmt in ("png", "zprj", "json") or scene["patterns"], "No garment to export")
+            if fmt == "obj":
+                opts = export_options(args)
+                check(not opts["includeGarment"] or scene["patterns"], "No garment to export")
+                check(opts["includeGarment"] or base["avatarCount"], "No avatar to export")
+            else:
+                check(not args.keys() & (OBJ_KEYS - {"includeAvatar", "singleObject", "thin", "scale"}),
+                      "OBJ options require format=obj")
+                check(fmt in ("png", "zprj", "json") or scene["patterns"], "No garment to export")
             if category == "checkpoints":
                 check(args.get("action") == "create", "Expected create or list")
             artifact = self.store.save(self.native, category, fmt, rev, args, self.with_topology(scene))
@@ -117,6 +132,8 @@ class Service:
             if prior and fmt == "zprj" and scene["patterns"] == after["patterns"] and scene.get("seamGroups") == after.get("seamGroups"):
                 self.topology = {**prior, "revision": current}
             extra = {}
+            if fmt == "obj":
+                extra["verification"] = artifact["obj"]["verification"]
             if fmt == "json":
                 self.topology = None
                 try:
@@ -158,14 +175,22 @@ class Service:
         first = operations[0]["op"]
         asset_hash = None
         if first in ASSETS or first == "project.restore":
-            asset_hash = digest(self.store.source(operations[0]))
+            source = self.store.source(operations[0])
+            asset_hash = digest(source)
         replace = first in ("project.open", "project.restore", "project.new")
         protect = any(o["op"] != "camera" for o in operations) and bool(
-            replace or scene["patterns"] or scene["avatars"] or scene["unsaved"] or len(scene["fabrics"]) > 1
+            replace or scene["patterns"] or scene["avatars"] or scene.get("avatarCount") or scene["unsaved"] or len(scene["fabrics"]) > 1
             or any(o["op"] == "fabric.set" for o in operations))
         key = uuid.uuid4().hex
         plan = {"planId": key, "revision": rev, "projectId": scene["projectId"], "operations": operations, "refs": refs,
                 "replacesScene": replace, "autoCheckpoint": protect, "assetSha256": asset_hash}
+        if is_obj_import(operations[0]):
+            plan["obj"] = {**collision_obj(source), **transform(operations[0], True),
+                           "mode": "add", "type": "avatar", "geometryOnly": True}
+            plan["warnings"] = ["Only positions and faces are imported. Material and texture references are ignored."]
+            plan["autoCheckpoint"] = True
+        if first == "uv.layout":
+            plan["warnings"] = ["This changes garment UVs in the active scene. Existing textures may need rebaking."]
         if any(o.get("curvePolicy") == "controlPolygon" for o in operations):
             plan["warnings"] = ["Approximate control polygon only. Check actual spline containment in MD."]
         if self.topology and any(o["op"] in ("pattern.sew", "pattern.internal") for o in operations):
@@ -188,6 +213,10 @@ class Service:
         if plan["assetSha256"]:
             source = self.store.source(plan["operations"][0])
             check(digest(source) == plan["assetSha256"], "Source changed after planning")
+            if is_obj_import(plan["operations"][0]):
+                staged = stage_avatar(self.store.runtime, source)
+                check(digest(source) == plan["assetSha256"], "Source changed during OBJ staging")
+                source = staged
             if plan["replacesScene"]:
                 source = self.store.work_copy(source)
                 check(digest(source) == plan["assetSha256"], "Working copy digest mismatch")
@@ -202,6 +231,8 @@ class Service:
             for op in plan["operations"]:
                 if op["op"] == "project.saveAs":
                     outcome = {"artifact": self.store.save(self.native, "exports", "zprj", rev, op)}
+                elif op["op"] in ("simulate", "uv.layout"):
+                    outcome = self.native.execute(op, self.store.runtime)
                 else:
                     outcome = self.native.execute(op, source)
                 completed.append({"op": op["op"], **outcome})
@@ -213,7 +244,8 @@ class Service:
                     "path": after.get("path"), "previousRevision": rev, "results": completed, "refs": plan["refs"],
                     "applied": True, "readback": checks, "verification": checks["verification"]}
         except Exception as exc:
-            raise ApplyError(exc, planId=key, checkpoint=checkpoint, completed=completed,
+            detail = {"simulation": exc.progress} if isinstance(exc, SimulationInterrupted) else {}
+            raise ApplyError(exc, planId=key, checkpoint=checkpoint, completed=completed, **detail,
                              state="possibly_partial", recovery="Inspect before continuing. Do not replay.") from exc
 
     def apply_edit(self, plan, scene, rev):

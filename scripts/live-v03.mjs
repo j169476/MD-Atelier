@@ -60,7 +60,7 @@ await withMD(async (client, invoke) => {
   }
   const caps = await call('md_capabilities')
   assert.equal(caps.version, '2025.1.107')
-  assert.equal(caps.pluginVersion, '0.3.0')
+  assert(['0.3.0', '0.4.0'].includes(caps.pluginVersion))
   assert.equal(caps.editOperations.length, 21)
   assert((await client.listTools()).tools.some((t) => t.name === 'md_edit'))
   const start = await call('md_inspect')

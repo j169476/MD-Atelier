@@ -9,15 +9,15 @@ MD Atelier 参考 [PS-Atelier](https://github.com/j169476/PS-Atelier) 的分层�
 | 工具 | 用法 |
 | --- | --- |
 | `md_capabilities` | 确认连接、MD 版本、会话、活动工程、修订和支持的操作。 |
-| `md_help` | 空参数返回主题列表。传 `topic` 获取字段、限制和示例。离线也能使用。 |
+| `md_help` | 空参数返回主题列表。传 `topic` 获取字段、限制和示例，包括 `avatar.import`、`uv.layout`、`md_export` 与 `simulate`。离线也能使用。 |
 | `md_inspect` | 默认读取板片、面积、面料和缝线。`section` 取 `geometry` 读取角点及边长，取 `arrangements` 读取人台安排点。用 `pattern` 指定单片或用 `offset`、`limit` 翻页。 |
-| `md_assets` | 在 `inbox/` 和本机 MD 公共素材库中按 `extension`、`query` 搜索 AVT、ZFAB、ZPAC、ZPRJ。 |
+| `md_assets` | 在 `inbox/` 和本机 MD 公共素材库中按 `extension`、`query` 搜索 AVT、OBJ、ZFAB、ZPAC、ZPRJ。 |
 | `md_view` | 默认返回 MD 原生 3D PNG。`view="2d"` 根据活动工程角点绘制轮廓。另传 JSON 的 `exportId` 可读取已校验的导出数据，近似绘制样条。 |
 | `md_plan` | 校验参数、几何、引用、输入文件和当前修订。创建板片时返回初始轮廓预演，不做物理求解。 |
-| `md_apply` | 消耗一次性 `planId`，按顺序操作 MD，返回检查点和更新后的修订。 |
+| `md_apply` | 消耗一次性 `planId`，按顺序操作 MD，返回检查点和更新后的修订。`results` 中的 `simulate` 项包含步数依据、网格签名、位移和分片拉伸。 |
 | `md_job` | 用 `sessionId` 和 `jobId` 查询任务，不重新执行。 |
 | `md_checkpoint` | `action="create"` 且提供 `expectedRevision` 时保存 ZPRJ。`action="list"` 列出最近 30 个。 |
-| `md_export` | 传 `expectedRevision` 和 `format`，可选 `zprj`、`zpac`、`obj`、`fbx`、`glb`、`png`、`json`。网格默认只导出服装，OBJ、FBX 采用毫米，GLB 采用米。 |
+| `md_export` | 传 `expectedRevision` 和 `format`，可选 `zprj`、`zpac`、`obj`、`fbx`、`glb`、`png`、`json`。网格默认只导出服装，OBJ、FBX 默认毫米，GLB 默认米。参见 [OBJ 轴向、UV、材质、贴图包和检查](USAGE-v0.4.md)。 |
 | `md_verify` | 传 `expect` 核对场景字段，或传 `category` 与 `id` 比对导出物或检查点的 SHA-256，含配套文件。 |
 
 ### 工程、拓扑和精细编辑

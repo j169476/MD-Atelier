@@ -162,6 +162,56 @@ class ServiceTests(unittest.TestCase):
         self.apply(self.plan(op))
         self.assertTrue(Path(self.native.scene["path"]).is_relative_to(self.root / "runtime/work"))
 
+    def test_obj_plan_checks_source_hash_before_checkpoint_and_preserves_input(self):
+        asset = "inbox/Collider.OBJ"
+        path = self.root / asset
+        body = "mtllib secret.mtl\nv 0 0 0\nv 1 0 0\nv 0 1 0\nf -3 -2 -1\n"
+        path.write_text(body)
+        self.assertEqual(self.service.call("md_assets", {"extension": "obj"})["assets"], [asset])
+        op = {"op": "avatar.import", "asset": asset, "unit": "cm", "axes": ["-Y", "Z", "X"]}
+        plan = self.plan(op)
+        self.assertTrue(plan["autoCheckpoint"])
+        self.assertFalse(plan["replacesScene"])
+        self.assertEqual(plan["obj"]["scale"], 10)
+        self.assertEqual(plan["obj"]["sourceBounds"], [[0, 0, 0], [1, 1, 0]])
+        path.write_text(body + "# changed")
+        with self.assertRaisesRegex(ValueError, "Source changed"):
+            self.apply(plan)
+        self.assertEqual(self.native.events, [])
+        self.native.scene["patterns"] = [PIECE]
+        self.native.scene["avatars"] = ["A"]
+
+        def append(command, staged):
+            self.assertTrue(staged.is_relative_to(self.root / "runtime/work"))
+            self.assertNotIn("mtllib", staged.read_text())
+            self.assertIn("f 1 2 3", staged.read_text())
+            self.native.scene["avatars"].append("Collider")
+            return {"obj": {"mode": "add"}}
+
+        self.native.execute = append
+        result = self.apply(self.plan(op))
+        self.assertEqual(result["verification"], "passed")
+        self.assertEqual(result["avatarCount"], 2)
+        self.assertEqual(result["patternCount"], 1)
+        self.assertEqual(path.read_text(), body + "# changed")
+
+    def test_python_rejects_invalid_obj_uv_and_simulation_plans(self):
+        obj = {"op": "avatar.import", "asset": "inbox/body.obj"}
+        uv = {"op": "uv.layout", "mode": "pack"}
+        with self.assertRaises(ValueError):
+            self.plan(uv)
+        self.native.scene["patterns"] = [PIECE]
+        for op in [{**obj, "axes": ["X", "Y", "-X"]}, {**obj, "unit": "mm", "scale": 1},
+                   {**obj, "asset": "inbox/a.avt", "unit": "cm"}, {**obj, "bAdd": False},
+                   {**obj, "translationMm": [True, 0, 1]}, {**uv, "margin": .5},
+                   {"op": "simulate", "steps": 5, "stretchLimit": .5},
+                   {"op": "simulate", "steps": 5, "stepMode": "one"}]:
+            with self.subTest(op=op), self.assertRaises(ValueError):
+                self.plan(op)
+        with self.assertRaises(ValueError):
+            self.plan(uv, PANEL)
+        self.assertEqual(self.native.events, [])
+
     def test_host_rejects_old_jobs_and_foreign_sessions(self):
         host = Host(self.root, self.service)
         for i, (session, until) in enumerate([(host.session, 0), ("f" * 32, time.time()*1000+9999)]):

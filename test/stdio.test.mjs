@@ -19,8 +19,11 @@ test('SDK client discovers 17 tools and receives structured help without MD', as
     )
     const { topics, editTopics } = await invoke('md_help')
     assert.equal(tools.length, 17)
-    assert.equal(topics.length, 17)
+    assert.equal(topics.length, 18)
     assert.equal(editTopics.length, 21)
+    const options = await invoke('md_help', { topic: 'md_export' })
+    assert.equal(options.example.maps.length, 6)
+    validate('md_export', { expectedRevision: 'a'.repeat(24), ...options.example })
     for (const topic of [...topics, ...editTopics]) {
       const doc = await invoke('md_help', { topic })
       assert.equal(doc.example.op, topic)
@@ -28,6 +31,71 @@ test('SDK client discovers 17 tools and receives structured help without MD', as
       validate(doc.tool, { expectedRevision: 'a'.repeat(24), operations: [doc.example] })
     }
   })
+})
+
+test('OBJ, UV and simulation options reject conflicting or malformed inputs before transport', () => {
+  const expectedRevision = 'a'.repeat(24)
+  const plan = (...operations) => validate('md_plan', { expectedRevision, operations })
+  const obj = (opts) => validate('md_export', { expectedRevision, format: 'obj', ...opts })
+  const avatar = { op: 'avatar.import', asset: 'inbox/body.OBJ' }
+  const fit = { op: 'uv.layout', mode: 'fit' }
+  const sim = { op: 'simulate', steps: 3 }
+  plan({ ...avatar, unit: 'cm', axes: ['X', 'Z', '-Y'], translationMm: [0, 0, 50] })
+  plan({ ...avatar, asset: 'inbox/body.avt' })
+  plan({ ...sim, stepMode: 'batch', stretchLimit: 1.08 })
+  plan(fit)
+  obj({ unifiedUV: true, createUnifiedTexture: false })
+  obj({
+    unifiedUV: true,
+    textureSize: 1024,
+    maps: ['normal', 'diffuse'],
+    relativeMargin: false,
+    bakeMargin: 4,
+  })
+  obj({ includeAvatar: true, includeGarment: false, unit: 'm' })
+  validate('md_assets', { extension: 'obj' })
+  for (const bad of [
+    { unit: 'mm', scale: 0.01 },
+    { axes: ['X', '-X', 'Z'] },
+    { axes: ['x', 'y', 'z'] },
+    { axes: ['Y', 'Z'] },
+    { asset: 'inbox/body.avt', scale: 1 },
+    { asset: 'inbox/body.zpac' },
+    { translationMm: [3, 5] },
+    { translationMm: [1, 2, Infinity] },
+    { autoTranslate: 0 },
+    { bAdd: false },
+    { ImportObjectType: 1 },
+  ])
+    assert.throws(() => plan({ ...avatar, ...bad }))
+  for (const bad of [
+    { ...sim, steps: 301 },
+    { ...sim, steps: 1.5 },
+    { ...sim, stretchLimit: 0.9 },
+    { ...sim, stepMode: 'blind' },
+    { ...fit, mode: 'reset' },
+    { ...fit, margin: 0.27 },
+    { ...fit, margin: false },
+  ])
+    assert.throws(() => plan(bad))
+  assert.throws(() => plan(fit, sim))
+  assert.throws(() => plan(avatar, sim))
+  for (const args of [
+    { format: 'fbx', unit: 'cm' },
+    { format: 'glb', packageZip: true },
+    { axes: ['X', 'Z', '-X'] },
+    { unit: 'mm', scale: 1 },
+    { includeGarment: false },
+    { maps: ['diffuse'] },
+    { createUnifiedTexture: true },
+    { unifiedUV: true, textureSize: 513 },
+    { unifiedUV: true, bakeMargin: 10 },
+    { unifiedUV: true, textureSize: 128, fillSeamSize: 88 },
+    { unifiedUV: true, maps: ['bad'] },
+    { unifiedUV: true, maps: ['normal', 'normal'] },
+    { unifiedUV: true, maps: ['opacity'], createUnifiedTexture: false },
+  ])
+    assert.throws(() => obj(args))
 })
 
 test('fine edit contract rejects malformed selectors, transforms and injected steps', () => {

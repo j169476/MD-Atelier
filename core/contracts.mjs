@@ -10,6 +10,36 @@ const count = { type: 'integer', minimum: 0 }
 const id = { type: 'string', pattern: '^[0-9a-f]{32}$' }
 const revision = { type: 'string', pattern: '^[0-9a-f]{24}$' }
 const flag = { type: 'boolean' }
+const objUnits = ['mm', 'cm', 'm', 'in', 'ft']
+const axes = { type: 'array', minItems: 3, maxItems: 3, items: choices('X', 'Y', 'Z', '-X', '-Y', '-Z') }
+const objFields = {
+  axes,
+  unit: choices(...objUnits),
+  includeGarment: flag,
+  includeHidden: flag,
+  includeInternal: flag,
+  weld: choices('native', 'welded', 'unwelded'),
+  unifiedUV: flag,
+  createUnifiedTexture: flag,
+  maps: {
+    type: 'array',
+    minItems: 1,
+    maxItems: 6,
+    uniqueItems: true,
+    items: choices('diffuse', 'normal', 'metalness', 'roughness', 'opacity', 'displacement'),
+  },
+  textureSize: { type: 'integer', enum: [128, 256, 512, 1024, 2048, 4096, 8192] },
+  bakeMargin: { type: 'number', minimum: 0, maximum: 8192 },
+  relativeMargin: flag,
+  fillSeamSize: { type: 'integer', minimum: 0, maximum: 4096 },
+  infiniteSeams: flag,
+  diffuseColorCombined: flag,
+  excludeAmbient: flag,
+  opacityMap: flag,
+  metadata: flag,
+  exportFabric: flag,
+  packageZip: flag,
+}
 const page = { offset: count, limit: { type: 'integer', minimum: 1, maximum: 100 } }
 const object = (properties, required = []) => ({
   type: 'object',
@@ -69,8 +99,8 @@ export const tools = [
   ),
   tool(
     'md_help',
-    'List md_plan topics and md_edit fine editing topics, with examples and limits. Works offline.',
-    { topic: choices(...ops, ...editOps) },
+    'List md_plan and md_edit operations, or use topic=md_export for OBJ texture options. Works offline.',
+    { topic: choices(...ops, ...editOps, 'md_export') },
   ),
   tool(
     'md_inspect',
@@ -139,7 +169,11 @@ export const tools = [
   tool(
     'md_assets',
     'Search the local MD asset library and project inbox. Use returned asset IDs unchanged for imports.',
-    { extension: choices('zfab', 'avt', 'zpac', 'zprj'), query: { type: 'string', maxLength: 100 }, ...page },
+    {
+      extension: choices('zfab', 'avt', 'zpac', 'zprj', 'obj'),
+      query: { type: 'string', maxLength: 100 },
+      ...page,
+    },
   ),
   tool(
     'md_view',
@@ -210,10 +244,11 @@ export const tools = [
   ),
   tool(
     'md_export',
-    'Export into a new local directory. JSON binds md_topology and can change native UUIDs. Re-inspect after export. Mesh options apply to OBJ, FBX and GLB. ZPRJ switches MD to a working copy.',
+    'Export to a new directory. JSON binds topology and may change UUIDs. ZPRJ changes the work path. OBJ unifiedUV defaults to baking diffuse. Use maps for PBR channels, uv.layout separately for a single tile. Check artifact.obj for actual dimensions, texture links and warnings.',
     {
       expectedRevision: revision,
       format: choices('zprj', 'zpac', 'obj', 'fbx', 'glb', 'png', 'json'),
+      ...objFields,
       includeAvatar: flag,
       singleObject: flag,
       thin: flag,
@@ -282,6 +317,57 @@ export const tools = [
   ),
 ]
 const ajv = new Ajv({ allErrors: true })
+const planValidators = new Map([
+  [
+    'avatar.import',
+    ajv.compile(
+      object(
+        {
+          op: choices('avatar.import'),
+          asset: { ...name, maxLength: 512, pattern: '\\.(?:[oO][bB][jJ]|[aA][vV][tT])$' },
+          axes,
+          unit: objFields.unit,
+          scale: { ...number, minimum: 0.0001, maximum: 1000 },
+          translationMm: {
+            type: 'array',
+            minItems: 3,
+            maxItems: 3,
+            items: { ...number, minimum: -100000, maximum: 100000 },
+          },
+          autoTranslate: flag,
+        },
+        ['op', 'asset'],
+      ),
+    ),
+  ],
+  [
+    'simulate',
+    ajv.compile(
+      object(
+        {
+          op: choices('simulate'),
+          steps: { type: 'integer', minimum: 1, maximum: 300 },
+          stepMode: choices('counted', 'batch'),
+          stretchLimit: { ...number, minimum: 1, maximum: 100 },
+        },
+        ['op', 'steps'],
+      ),
+    ),
+  ],
+  [
+    'uv.layout',
+    ajv.compile(
+      object(
+        {
+          op: choices('uv.layout'),
+          mode: choices('fit', 'pack'),
+          margin: { ...number, minimum: 0, maximum: 0.25 },
+        },
+        ['op', 'mode'],
+      ),
+    ),
+  ],
+])
 const editTypes = {
   piece: pattern,
   pieces: { type: 'array', minItems: 1, maxItems: 32, items: pattern },
@@ -326,6 +412,43 @@ export function validate(name, args) {
   const validate = validators.get(name)
   if (!validate) throw Error('Unknown tool')
   if (!validate(args)) throw Error(ajv.errorsText(validate.errors).slice(0, 600))
+  const transform = (o) => {
+    if (o.unit !== undefined && o.scale !== undefined) throw Error('Use unit or scale, not both')
+    if (o.axes && new Set(o.axes.map((a) => a.at(-1))).size !== 3)
+      throw Error('OBJ axes must be a signed permutation')
+  }
+  if (name === 'md_export') {
+    if (args.format !== 'obj' && Object.keys(objFields).some((k) => k in args))
+      throw Error('OBJ options require format=obj')
+    if (args.format === 'obj') {
+      transform(args)
+      if (args.includeGarment === false && !args.includeAvatar) throw Error('Nothing selected for OBJ')
+      if (args.createUnifiedTexture && !args.unifiedUV) throw Error('Texture baking requires unifiedUV')
+      if (
+        (!args.unifiedUV || args.createUnifiedTexture === false) &&
+        ['maps', 'textureSize', 'bakeMargin', 'relativeMargin', 'infiniteSeams', 'fillSeamSize'].some(
+          (k) => k in args,
+        )
+      )
+        throw Error('Bake options require unified UV texture creation')
+      const size = args.textureSize ?? 2048
+      if (args.fillSeamSize > size / 2 || args.bakeMargin > (args.relativeMargin === false ? size : 1))
+        throw Error('OBJ margin or seam fill too large')
+    }
+  }
+  if (name === 'md_plan') {
+    for (const [index, o] of args.operations.entries()) {
+      const check = planValidators.get(o.op)
+      if (!check) continue
+      if (!check(o)) throw Error('Operation ' + index + ' ' + ajv.errorsText(check.errors).slice(0, 450))
+      if (o.op !== 'simulate' && args.operations.length !== 1) throw Error(o.op + ' requires a separate plan')
+      if (o.op === 'avatar.import') {
+        if (/\.avt$/i.test(o.asset) && Object.keys(o).length !== 2)
+          throw Error('AVT import accepts only asset')
+        transform(o)
+      }
+    }
+  }
   if (name === 'md_edit') {
     for (const [index, op] of args.operations.entries()) {
       const check = editValidators.get(op.op)
@@ -381,9 +504,25 @@ export function help(topic) {
     return {
       topics: ops,
       editTopics: editOps,
+      exportTopic: 'md_export',
       editWorkflow:
         'md_export format=json → md_topology → md_edit → review rebuild and preview → md_apply → md_verify → md_document saveAs',
       workflow: 'md_inspect → md_plan → md_apply → md_inspect / md_view → md_export → md_verify',
+    }
+  if (topic === 'md_export')
+    return {
+      tool: topic,
+      help: 'Use a separate uv.layout plan to change UV placement if needed. unifiedUV defaults to a diffuse bake. Set createUnifiedTexture=false for coordinates only. Check artifact.obj.verification, uv, maps, issues and warnings. Use md_verify to rehash files.',
+      example: {
+        format: 'obj',
+        unifiedUV: true,
+        textureSize: 2048,
+        maps: objFields.maps.items.enum,
+        packageZip: true,
+      },
+      fields: tools.find((t) => t.name === topic).inputSchema.properties,
+      axes: 'Each output axis takes one signed input axis. Use unit or scale. Defaults are mm and XYZ.',
+      weld: 'Check md_capabilities.obj.native.explicitWeld. Use native in MD 2025.1.107.',
     }
   const entry = catalog.operations[topic] ?? edits.operations[topic]
   const types = editOps.includes(topic) ? { ...catalog.types, ...edits.types } : catalog.types

@@ -31,7 +31,7 @@ class AdapterTests(unittest.TestCase):
             "import_api": Mock(),
         }
         with patch.dict(sys.modules, mocks):
-            spec = spec_from_file_location("test_native_adapter", lib)
+            spec = spec_from_file_location("apps.md.mdatelier.test_native_adapter", lib)
             module = module_from_spec(spec)
             spec.loader.exec_module(module)
             self.native = module.Native()

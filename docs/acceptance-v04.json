@@ -1,0 +1,508 @@
+{
+  "version": "2025.1.107",
+  "plugin": "0.4.0",
+  "avatar": {
+    "firstMm": [
+      [
+        25,
+        71,
+        -423
+      ],
+      [
+        225,
+        671,
+        -23
+      ]
+    ],
+    "transformedM": [
+      [
+        0.071,
+        -0.423,
+        -0.225
+      ],
+      [
+        0.671,
+        -0.023,
+        -0.025
+      ]
+    ],
+    "bothMm": [
+      [
+        25,
+        4,
+        -423
+      ],
+      [
+        522,
+        671,
+        66
+      ]
+    ],
+    "count": 2
+  },
+  "simulation": {
+    "op": "simulate",
+    "steps": 5,
+    "requestedSteps": 5,
+    "completedSteps": 5,
+    "stepEvidence": "single_step_acknowledgements",
+    "solverCounterAvailable": false,
+    "successfulCalls": 5,
+    "before": {
+      "vertexCount": 873,
+      "faceCount": 1618,
+      "topologySha256": "cab6b510f3ad32cbf4c76f7628e2cd407220a88cf43fc77254e814917eb59583",
+      "correspondenceSha256": "e3be1733c3dfa62bfd5e40a1a3ae6e4ae94d7ddae891c199487082f78fdc8333"
+    },
+    "after": {
+      "vertexCount": 873,
+      "faceCount": 1618,
+      "topologySha256": "cab6b510f3ad32cbf4c76f7628e2cd407220a88cf43fc77254e814917eb59583",
+      "correspondenceSha256": "e3be1733c3dfa62bfd5e40a1a3ae6e4ae94d7ddae891c199487082f78fdc8333"
+    },
+    "topologyMatches": true,
+    "comparable": true,
+    "patterns": [
+      {
+        "group": "Qa04_A",
+        "pattern": 0,
+        "displacementMm": {
+          "count": 432,
+          "min": 49.195122,
+          "median": 50.20279,
+          "p90": 51.398696,
+          "p95": 51.594651,
+          "p99": 52.07857,
+          "max": 52.480661
+        },
+        "stretch": {
+          "ratio": {
+            "count": 1231,
+            "min": 0.990305,
+            "median": 1.002529,
+            "p90": 1.010053,
+            "p95": 1.011539,
+            "p99": 1.014581,
+            "max": 1.017407
+          },
+          "limit": 1.2,
+          "aboveLimit": 0,
+          "worstAboveLimit": null,
+          "skippedZeroLength": 0
+        }
+      },
+      {
+        "group": "Qa04_B",
+        "pattern": 1,
+        "displacementMm": {
+          "count": 441,
+          "min": 49.901535,
+          "median": 50.512239,
+          "p90": 51.098445,
+          "p95": 51.24675,
+          "p99": 51.64243,
+          "max": 51.905854
+        },
+        "stretch": {
+          "ratio": {
+            "count": 1258,
+            "min": 0.989415,
+            "median": 1.00222,
+            "p90": 1.01183,
+            "p95": 1.013859,
+            "p99": 1.016531,
+            "max": 1.019413
+          },
+          "limit": 1.2,
+          "aboveLimit": 0,
+          "worstAboveLimit": null,
+          "skippedZeroLength": 0
+        }
+      }
+    ],
+    "displacementMm": {
+      "count": 873,
+      "min": 49.195122,
+      "median": 50.433352,
+      "p90": 51.223828,
+      "p95": 51.500142,
+      "p99": 51.924788,
+      "max": 52.480661
+    },
+    "state": "changed",
+    "unmatchedPatterns": [],
+    "allGroupsResolved": true,
+    "verification": "passed",
+    "issues": [],
+    "scope": "Garment-only thin OBJ in mm. Ordered faces and UVs. Edge ratios use the pre-step mesh, not material rest lengths."
+  },
+  "batch": {
+    "stepEvidence": "batch_boolean",
+    "verification": "partial",
+    "completedSteps": null
+  },
+  "fit": [
+    [
+      0.01,
+      0.01
+    ],
+    [
+      0.99,
+      0.5
+    ]
+  ],
+  "pack": [
+    [
+      0.01,
+      0.01
+    ],
+    [
+      0.99,
+      0.593333
+    ]
+  ],
+  "atlas": {
+    "uv": {
+      "count": 873,
+      "complete": true,
+      "missingCorners": 0,
+      "bounds": [
+        [
+          0.01,
+          0.01
+        ],
+        [
+          0.99,
+          0.593333
+        ]
+      ],
+      "faceCenterTiles": [
+        [
+          0,
+          0
+        ]
+      ],
+      "insideUnitTile": true
+    },
+    "maps": {
+      "diffuse": [
+        {
+          "path": "garment_diffuse_1001.png",
+          "tile": 1001,
+          "pixels": [
+            512,
+            512
+          ]
+        }
+      ],
+      "displacement": [
+        {
+          "path": "garment_displacement_1001.png",
+          "tile": 1001,
+          "pixels": [
+            512,
+            512
+          ]
+        }
+      ],
+      "metalness": [
+        {
+          "path": "garment_metalness_1001.png",
+          "tile": 1001,
+          "pixels": [
+            512,
+            512
+          ]
+        }
+      ],
+      "normal": [
+        {
+          "path": "garment_normal_1001.png",
+          "tile": 1001,
+          "pixels": [
+            512,
+            512
+          ]
+        }
+      ],
+      "opacity": [
+        {
+          "path": "garment_opacity_1001.png",
+          "tile": 1001,
+          "pixels": [
+            512,
+            512
+          ]
+        }
+      ],
+      "roughness": [
+        {
+          "path": "garment_roughness_1001.png",
+          "tile": 1001,
+          "pixels": [
+            512,
+            512
+          ]
+        }
+      ]
+    },
+    "verification": "passed",
+    "filesVerified": true
+  },
+  "cleanExit": true,
+  "atlantic": {
+    "simulation": {
+      "op": "simulate",
+      "steps": 5,
+      "requestedSteps": 5,
+      "completedSteps": 5,
+      "stepEvidence": "single_step_acknowledgements",
+      "solverCounterAvailable": false,
+      "successfulCalls": 5,
+      "before": {
+        "vertexCount": 13329,
+        "faceCount": 26087,
+        "topologySha256": "67803410c181c6bff702cea9f961fad1107f95646d536b8c9d06b9886daeff4d",
+        "correspondenceSha256": "633ed4d5e50ba02026f67e21b364866b769fa46aae00d0d875cda4074e4bb819"
+      },
+      "after": {
+        "vertexCount": 13329,
+        "faceCount": 26087,
+        "topologySha256": "67803410c181c6bff702cea9f961fad1107f95646d536b8c9d06b9886daeff4d",
+        "correspondenceSha256": "633ed4d5e50ba02026f67e21b364866b769fa46aae00d0d875cda4074e4bb819"
+      },
+      "topologyMatches": true,
+      "comparable": true,
+      "patterns": [
+        {
+          "group": "Front",
+          "pattern": 0,
+          "displacementMm": {
+            "count": 6581,
+            "min": 0.000017,
+            "median": 0.116783,
+            "p90": 0.210958,
+            "p95": 0.238368,
+            "p99": 0.371766,
+            "max": 1.904108
+          },
+          "stretch": {
+            "ratio": {
+              "count": 19451,
+              "min": 0.918615,
+              "median": 0.999976,
+              "p90": 1.000516,
+              "p95": 1.000961,
+              "p99": 1.005968,
+              "max": 1.038108
+            },
+            "limit": 1.025,
+            "aboveLimit": 7,
+            "worstAboveLimit": {
+              "objVertexIndices": [
+                406,
+                682
+              ],
+              "beforeMm": 5.98041275907613,
+              "afterMm": 6.2083129526647705,
+              "ratio": 1.038107769943265
+            },
+            "skippedZeroLength": 0
+          }
+        },
+        {
+          "group": "Back",
+          "pattern": 1,
+          "displacementMm": {
+            "count": 6748,
+            "min": 0.000869,
+            "median": 0.077514,
+            "p90": 0.173843,
+            "p95": 0.234508,
+            "p99": 0.347907,
+            "max": 1.904108
+          },
+          "stretch": {
+            "ratio": {
+              "count": 19963,
+              "min": 0.829586,
+              "median": 1.000003,
+              "p90": 1.000365,
+              "p95": 1.000644,
+              "p99": 1.005284,
+              "max": 1.096904
+            },
+            "limit": 1.025,
+            "aboveLimit": 26,
+            "worstAboveLimit": {
+              "objVertexIndices": [
+                7097,
+                7098
+              ],
+              "beforeMm": 5.860148147244975,
+              "afterMm": 6.428022706987396,
+              "ratio": 1.096904471606131
+            },
+            "skippedZeroLength": 0
+          }
+        }
+      ],
+      "displacementMm": {
+        "count": 13329,
+        "min": 0.000017,
+        "median": 0.088846,
+        "p90": 0.19908,
+        "p95": 0.23786,
+        "p99": 0.353559,
+        "max": 1.904108
+      },
+      "state": "changed",
+      "unmatchedPatterns": [],
+      "allGroupsResolved": true,
+      "verification": "passed",
+      "issues": [],
+      "scope": "Garment-only thin OBJ in mm. Ordered faces and UVs. Edge ratios use the pre-step mesh, not material rest lengths."
+    },
+    "atlas": {
+      "vertexCount": 13329,
+      "faceCount": 26087,
+      "uv": {
+        "count": 13329,
+        "complete": true,
+        "missingCorners": 0,
+        "bounds": [
+          [
+            0.01,
+            0.01
+          ],
+          [
+            0.99,
+            0.913922
+          ]
+        ],
+        "faceCenterTiles": [
+          [
+            0,
+            0
+          ]
+        ],
+        "insideUnitTile": true
+      },
+      "maps": {
+        "diffuse": [
+          {
+            "path": "garment_diffuse_1001.png",
+            "tile": 1001,
+            "pixels": [
+              1024,
+              1024
+            ]
+          }
+        ],
+        "displacement": [
+          {
+            "path": "garment_displacement_1001.png",
+            "tile": 1001,
+            "pixels": [
+              1024,
+              1024
+            ]
+          }
+        ],
+        "metalness": [
+          {
+            "path": "garment_metalness_1001.png",
+            "tile": 1001,
+            "pixels": [
+              1024,
+              1024
+            ]
+          }
+        ],
+        "normal": [
+          {
+            "path": "garment_normal_1001.png",
+            "tile": 1001,
+            "pixels": [
+              1024,
+              1024
+            ]
+          }
+        ],
+        "opacity": [
+          {
+            "path": "garment_opacity_1001.png",
+            "tile": 1001,
+            "pixels": [
+              1024,
+              1024
+            ]
+          }
+        ],
+        "roughness": [
+          {
+            "path": "garment_roughness_1001.png",
+            "tile": 1001,
+            "pixels": [
+              1024,
+              1024
+            ]
+          }
+        ]
+      },
+      "verification": "passed",
+      "issues": [],
+      "warnings": []
+    },
+    "blender": {
+      "version": "5.3.1",
+      "vertices": 13329,
+      "faces": 26087,
+      "corners": 78261,
+      "uvBounds": [
+        [
+          0.009999999776482582,
+          0.009999999776482582
+        ],
+        [
+          0.9900000095367432,
+          0.9139220118522644
+        ]
+      ],
+      "matchingPositionUvCorners": 78261,
+      "matchingUvCorners": 78261,
+      "textureConnections": {
+        "garment_diffuse_1001.png": [
+          [
+            "BSDF_PRINCIPLED",
+            "Base Color"
+          ]
+        ],
+        "garment_metalness_1001.png": [
+          [
+            "BSDF_PRINCIPLED",
+            "Metallic"
+          ]
+        ],
+        "garment_roughness_1001.png": [
+          [
+            "BSDF_PRINCIPLED",
+            "Roughness"
+          ]
+        ],
+        "garment_opacity_1001.png": [
+          [
+            "BSDF_PRINCIPLED",
+            "Alpha"
+          ]
+        ],
+        "garment_normal_1001.png": [
+          [
+            "NORMAL_MAP",
+            "Color"
+          ]
+        ]
+      }
+    }
+  }
+}

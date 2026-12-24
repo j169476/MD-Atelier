@@ -8,6 +8,8 @@ import fabric_api as fabric
 import import_api as imp
 import pattern_api as pat
 import utility_api as util
+from .obj import configure_export, configure_avatar, is_obj_import
+from .evidence import layout, simulate_with_evidence
 
 
 CAMERAS = {"bottom": 0, "threeQuarterRight": 1, "front": 2, "threeQuarterLeft": 3,
@@ -127,6 +129,10 @@ def require_success(value, method):
 
 
 class Native:
+    obj_api = {"importOBJW": callable(getattr(imp, "ImportOBJW", None)),
+               "fit": callable(getattr(util, "FitAllUV", None)),
+               "pack": callable(getattr(util, "UVPacking", None)),
+               "explicitWeld": hasattr(ApiTypes, "WELD_TYPE")}
     version = ".".join(map(str, [util.GetMajorVersion(), util.GetMinorVersion(), util.GetPatchVersion()]))
     edit_api = {name: callable(getattr(pat, name, None)) for name in (
         "CreatePatternWithPoints", "CreateInternalShapeWithPoints", "AddSeamlinePairGroup",
@@ -261,14 +267,20 @@ class Native:
             options = ApiTypes.ImportZPRJOption()
             options.bAppend = False
             require_success(imp.ImportZprjW(source.as_posix(), options), kind)
+        elif is_obj_import(op):
+            options = ApiTypes.ImportExportOption()
+            details = configure_avatar(options, op)
+            require_success(imp.ImportOBJW(source.as_posix(), options), kind)
+            return {"obj": details}
         elif kind in ("avatar.import", "garment.import"):
             options = ApiTypes.ImportExportOption()
             options.bAdd = True
             function = imp.ImportAvatar if kind == "avatar.import" else imp.ImportZpac
             require_success(function(source.as_posix(), options), kind)
+        elif kind == "uv.layout":
+            return layout(self, util, op, source)
         elif kind == "simulate":
-            require_success(util.Simulate(op["steps"]), kind)
-            return {"steps": op["steps"]}
+            return simulate_with_evidence(self, util.Simulate, op, source)
         elif kind == "camera":
             util.SetCamViewPoint(CAMERAS[op["view"]])
             if op.get("fit"):
@@ -303,6 +315,7 @@ class Native:
             if fmt == "glb":
                 result = ex.ExportGLTFW(name, options, True)
             elif fmt == "obj":
+                configure_export(options, args, getattr(ApiTypes, "WELD_TYPE", None))
                 result = ex.ExportOBJW(name, options)
             else:
                 result = ex.ExportFBXW(name, options)

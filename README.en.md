@@ -16,6 +16,20 @@ MD Atelier connects Codex to MD through a local MCP server. You can review a pla
 
 > Check the sewing directions, simulate 40 frames, and show me the front view. Save a copy of the project and export a garment-only GLB without the avatar.
 
+> Add collider.obj from the inbox as a collision avatar. It uses centimeters and Z up. Map the axes to X, Z, and negative Y. Keep my garment and current avatar.
+
+> Simulate ten steps. Give me the median and maximum motion for each piece. Flag mesh edges that grew by more than 20%.
+
+> Pack the garment UVs into 0–1 on a working copy. Bake all six maps at 2K, check the UVs and material links, and put the OBJ, MTL and textures in a ZIP.
+
+## OBJ and simulation in v0.4
+
+- **Append a collider.** `avatar.import` reads OBJ positions and faces as a collision avatar. Set the unit or scale, signed axis mapping and translation in millimeters. The collider excludes materials and rigging.
+- **Export textures.** `md_export` can retain the current UVs or use `unifiedUV` with a choice of diffuse, normal, roughness, metalness, opacity and displacement maps. For a single tile, apply a separate `uv.layout` plan first. It saves a checkpoint and changes the active UVs. Inspect `artifact.obj` for the actual files and checks.
+- **Check motion.** `simulate` counts successful `Simulate(1)` calls by default and compares topology, displacement percentiles and per-piece edge lengths. This MD build exposes no independent solver counter. Stationary meshes, topology changes and uncertain batch step counts return `partial` with an explanation.
+
+[Examples and parameters](docs/USAGE-v0.4.md) · [Live test notes](docs/ACCEPTANCE-v0.4.md) (Chinese) · [Machine-readable results](docs/acceptance-v04.json)
+
 ## Quick start
 
 You'll need Windows, a version of Marvelous Designer that supports Python plug-ins, Node.js 22 or later, and the Codex CLI on your PATH. The integration was tested with MD Enterprise 2025.1.107 and Node.js 24 on Windows.
@@ -50,6 +64,8 @@ npm run doctor -- --codex
 
 A successful check lists 17 tools and reports the MD version and current project state.
 
+To upgrade an existing installation, update the source and dependencies in its original directory, rerun `npm run setup` and restart the plug-in in MD. Check that Codex points to the same installation and confirm `md_capabilities.pluginVersion` is `0.4.0` in a new conversation.
+
 ## Working copies and editing limits
 
 - **Review changes first.** Codex can inspect a project, measure pieces, flag problems, and generate a plan with a 2D preview. Before applying fine edits, the plug-in saves a checkpoint. It then reads the geometry back from MD to verify the result.
@@ -63,6 +79,7 @@ A successful check lists 17 tools and reports the MD version and current project
 - [Project and measurement guide](docs/USAGE-v0.2.md) · [Fine editing](docs/USAGE-v0.3.md) · [Tool reference](docs/TOOLS.md) · [Codex workflow](skills/md-workbench/SKILL.md) (Chinese)
 - [v0.3 live tests](docs/ACCEPTANCE-v0.3.md) · [Machine-readable results](docs/acceptance-v03.json) · [v0.2 live tests](docs/ACCEPTANCE-v0.2.md)
 - `npm test` and `npm run preview:edit` run offline and require a separate Python 3.11+ installation. `npm run test:live` and `npm run test:edit` operate on a running MD instance and require a blank scene and a local `inbox/Atlantic.zprj`.
+- `npm run test:obj` creates its own OBJ and sewn panels in a fresh, empty MD project. It checks avatar import, motion and texture files, then compares the final blank scene to its starting checkpoint.
 
 ## License
 

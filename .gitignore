@@ -15,3 +15,5 @@ __pycache__/
 *.zpac
 *.avt
 *.zfab
+*.obj
+*.mtl

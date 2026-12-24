@@ -16,6 +16,20 @@ MD Atelier 通过本地 MCP 服务连接 Codex 和 MD。你可以先看计划和
 
 > 检查缝合方向，模拟 40 帧，给我看正面效果。另存工程，再导出一份不含人台的 GLB。
 
+> 把 inbox 里的 collider.obj 按厘米追加为碰撞人台。它用 Z 轴朝上，请按 X、Z、负 Y 换轴，保留当前衣服和人台。
+
+> 模拟 10 步，告诉我前后片各自的位移中位数、最大值，以及有哪些网格边拉长了 20% 以上。
+
+> 在工作副本中把衣服的 UV 排进 0–1，烘焙六张 2K 贴图。检查 OBJ 的 UV、MTL 和贴图链接，打成 ZIP。
+
+## v0.4 的 OBJ 和模拟工作流
+
+- **追加人台。** `avatar.import` 可将 OBJ 顶点和面作为碰撞几何追加。支持单位、缩放、轴向与毫米偏移。材质和骨骼不随碰撞几何导入。
+- **导出贴图。** `md_export` 可沿用已有 UV，或设置 `unifiedUV` 并选择漫反射、法线、粗糙度、金属度、不透明度和置换贴图。需要单图块时，先单独提交 `uv.layout`，它会保存检查点并修改 UV。导出后检查 `artifact.obj`。
+- **核对模拟。** `simulate` 默认按 `Simulate(1)` 成功回执逐步计数，比较前后拓扑、位移分位数和各版片的边长变化。此版本 MD 不提供独立求解器计数器。静止、拓扑变化或批量步数无法核实时返回 `partial` 和原因。
+
+详见 [使用示例和参数](docs/USAGE-v0.4.md) · [MD 实机验收](docs/ACCEPTANCE-v0.4.md) · [模拟和导出回读](docs/acceptance-v04.json)。
+
 ## 快速开始
 
 需要 Windows、支持 Python 插件的 Marvelous Designer、Node.js 22 或更高版本，以及可在终端运行的 Codex CLI。已在 Windows 上使用 MD Enterprise 2025.1.107 和 Node.js 24 实测。
@@ -50,6 +64,8 @@ npm run doctor -- --codex
 
 连接成功时会列出 17 个工具，并显示 MD 版本和当前工程状态。
 
+从旧版升级时，在原安装目录更新源码和依赖，重新运行 `npm run setup`，并在 MD 中重新启动插件。确认 Codex 的注册路径指向同一安装目录，在新对话中检查 `md_capabilities.pluginVersion` 为 `0.4.0`。
+
 ## 工作副本和编辑范围
 
 - **先看再改。** Codex 可以读取当前工程、测量、诊断、生成修改计划和二维预览。精细编辑提交前保存检查点，提交后重新读取 MD 的几何数据。
@@ -63,6 +79,7 @@ npm run doctor -- --codex
 - [操作指南](docs/USAGE-v0.2.md) · [精细编辑](docs/USAGE-v0.3.md) · [工具参考](docs/TOOLS.md) · [Codex 工作流程](skills/md-workbench/SKILL.md)
 - [v0.3 实机验收](docs/ACCEPTANCE-v0.3.md) · [回读数据](docs/acceptance-v03.json) · [v0.2 实机验收](docs/ACCEPTANCE-v0.2.md)
 - `npm test` 和 `npm run preview:edit` 在离线环境运行，需要单独安装 Python 3.11 或更高版本。`npm run test:live` 和 `npm run test:edit` 会操作真实 MD，需要空白工程和本地 `inbox/Atlantic.zprj`。
+- `npm run test:obj` 在真实 MD 的全新空白工程中生成测试版片和 OBJ，验收追加人台、模拟和贴图包，结束后重新核对空白场景。无需外部模型。
 
 ## 许可
 

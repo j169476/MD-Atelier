@@ -25,6 +25,24 @@ def numeric(value, low, high):
 
 
 def valid(kind, v):
+    if kind == "unit":
+        return v in ("mm", "cm", "m", "in", "ft")
+    if kind == "axes":
+        return (isinstance(v, list) and len(v) == 3 and
+                all(isinstance(a, str) and re.fullmatch("-?[XYZ]", a) for a in v) and
+                len({a[-1] for a in v}) == 3)
+    if kind == "offset3":
+        return isinstance(v, list) and len(v) == 3 and all(numeric(n, -100000, 100000) for n in v)
+    if kind == "objScale":
+        return numeric(v, .0001, 1000)
+    if kind == "stepMode":
+        return v in ("counted", "batch")
+    if kind == "stretchLimit":
+        return numeric(v, 1, 100)
+    if kind == "uvMode":
+        return v in ("fit", "pack")
+    if kind == "uvMargin":
+        return numeric(v, 0, .25)
     if kind == "curvePolicy":
         return v in ("strict", "controlPolygon")
     if kind == "placement":
@@ -138,6 +156,11 @@ def plan_operations(catalog, operations, scene, arrangements, topology=None):
                 op[name] = resolve(scene["fabrics"], op[name], "fabric")
         if kind in ASSETS or kind.startswith("project."):
             check(len(operations) == 1, "Imports and project switches need a separate plan")
+        if kind == "avatar.import":
+            check(op["asset"].lower().endswith(".obj") or len(op) == 2, "OBJ options require an OBJ avatar")
+            check(not ("scale" in op and "unit" in op), "Use only one of scale or unit")
+        if kind == "uv.layout":
+            check(len(operations) == 1 and edges, "UV layout requires a separate plan with garment pieces")
         if kind in ("fabric.set", "pattern.set"):
             check(len(op) > 2, "No property to change")
         if kind == "pattern.create":
